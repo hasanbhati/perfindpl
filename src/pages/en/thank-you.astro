@@ -1,0 +1,9 @@
+---
+import SimplePage from '../../components/SimplePage.astro';
+import { t, routes, contact } from '../../data/site';
+const c = t.en.thanks;
+---
+<SimplePage lang="en" title={c.title} description={c.lead} alternates={{ pl: routes.pl.thanks, en: routes.en.thanks }} noindex>
+  <p class="lead">{c.lead}</p>
+  <div class="actions"><a class="button" href="/en/">{c.back}</a><a class="button ghost" href={contact.phoneHref}>{contact.phoneDisplay}</a></div>
+</SimplePage>

@@ -1,0 +1,72 @@
+---
+import Logo from './Logo.astro';
+import { t, routes, contact, type Lang } from '../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = t[lang];
+const home = routes[lang].home;
+const year = new Date().getFullYear();
+---
+<footer class="footer dark">
+  <div class="wrap">
+    <div class="top">
+      <div class="about">
+        <a href={home} class="brand" aria-label={c.nav.home}><Logo variant="reverse" size={48} /></a>
+        <p class="name">PerFind</p>
+        <p class="tagline">We serve your tech needs, perfectly.</p>
+        <p class="muted">{c.footer.about}</p>
+      </div>
+      <nav aria-label={lang === 'pl' ? 'Stopka' : 'Footer'}>
+        <ul role="list">
+          {(['services', 'work', 'process', 'team', 'faq', 'contact'] as const).map((id) => (
+            <li><a href={`${home}#${id}`}>{c.nav[id]}</a></li>
+          ))}
+          <li><a href={routes[lang].privacy}>{c.footer.privacy}</a></li>
+        </ul>
+      </nav>
+      <div class="reach">
+        <p class="minor">{c.contact.label}</p>
+        <a href={`mailto:${contact.email}`}>{contact.email}</a>
+        <a href={contact.phoneHref}>{contact.phoneDisplay}</a>
+        <p class="minor follow">{c.footer.follow}</p>
+        <div class="social">
+          <a href={contact.linkedin} rel="noopener" target="_blank">LinkedIn</a>
+          <a href={contact.facebook} rel="noopener" target="_blank">Facebook</a>
+        </div>
+      </div>
+    </div>
+    <div class="bottom">
+      <p>© {year} PerFind. {c.footer.rights}</p>
+      <p class="mono">PL / EN</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer { background: var(--canvas); color: var(--text); padding: 96px 0 max(32px, env(safe-area-inset-bottom)); border-top: 1px solid var(--border); }
+  .top { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 48px; }
+  .brand { display: inline-block; padding: 4px; margin: -4px; }
+  .name { margin-top: 20px; font: 500 1.75rem/1 var(--sans); letter-spacing: -0.04em; }
+  .tagline { margin-top: 8px; font: 400 0.8125rem/1.4 var(--mono); color: var(--foam); }
+  .about .muted { margin-top: 16px; max-width: 28ch; font-size: 1rem; }
+  ul { display: grid; gap: 4px; }
+  a { color: var(--text); text-decoration: none; font-size: 1rem; }
+  nav a, .reach a { display: inline-flex; min-height: 36px; align-items: center; }
+  .reach { display: flex; flex-direction: column; align-items: flex-start; }
+  .reach .minor { margin-bottom: 8px; }
+  .follow { margin-top: 24px; }
+  .social { display: flex; gap: 20px; }
+  @media (hover: hover) and (pointer: fine) {
+    a:hover { color: var(--foam); text-decoration: underline; }
+  }
+  .bottom { margin-top: 80px; padding-top: 24px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; gap: 16px; font-size: 0.875rem; color: var(--muted); }
+  .mono { font-family: var(--mono); letter-spacing: 0.06em; }
+  @media (max-width: 800px) {
+    .top { grid-template-columns: 1fr 1fr; }
+    .about { grid-column: 1 / -1; }
+  }
+  @media (max-width: 480px) {
+    .top { grid-template-columns: 1fr; }
+    .bottom { flex-direction: column; }
+  }
+</style>

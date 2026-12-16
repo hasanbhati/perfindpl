@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="210mm" height="297mm" viewBox="0 0 840 1188"><rect width="840" height="1188" fill="#FFFFFF"/>
+<g transform="translate(64 57) scale(0.277344)"><path class="bird" d="M10 166 L147 29 C162 14 190 13 206 36 L249 47.52 L206 59 C193 106 151 132 102 132 Z" fill="#072D3B"/><path class="wing" d="M13 13 C62 11 89 32 107 52 L80 79 C66 48 45 32 13 13 Z M6 49.18 C36 51 59 74 66 93 L44 115 Z" fill="#007D79"/><path class="leaf" d="M11 185 C100 152 173 172 231 88 C231 177 185 240 128 240 C79 240 35 222 11 185 Z" fill="#10D2A3"/></g>
+<text x="495" y="90" font-family="Geist, Arial, sans-serif" font-size="29" fill="#072D3B" letter-spacing="-1.45" font-weight="500">PerFind</text>
+<text x="496" y="118" font-family="Geist, Arial, sans-serif" font-size="16" fill="#486570" letter-spacing="-0.16" font-weight="400">Web &amp; app development</text>
+<rect x="64" y="171" width="712" height="1" fill="#C7DCD9"/>
+<rect x="64" y="1063" width="712" height="1" fill="#C7DCD9"/>
+<text x="64" y="1108" font-family="Geist, Arial, sans-serif" font-size="16" fill="#486570" letter-spacing="-0.08" font-weight="400">[Email address]</text>
+<text x="493" y="1108" font-family="Geist, Arial, sans-serif" font-size="16" fill="#486570" letter-spacing="-0.08" font-weight="400">[Website]</text>
+</svg>

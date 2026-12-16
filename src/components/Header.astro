@@ -1,0 +1,139 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { t, routes, altLang, type Lang } from '../data/site';
+interface Props { lang: Lang; alternates: Record<Lang, string> }
+const { lang, alternates } = Astro.props;
+const c = t[lang].nav;
+const home = routes[lang].home;
+const links = [
+  ['services', c.services], ['work', c.work], ['process', c.process], ['team', c.team], ['faq', c.faq],
+] as const;
+const other = altLang(lang);
+---
+<header class="site-header dark" data-header>
+  <div class="wrap bar">
+    <a href={home} class="brand" aria-label={c.home}>
+      <Logo variant="reverse" size={40} />
+      <span class="word" aria-hidden="true">PerFind</span>
+    </a>
+
+    <nav class="nav" id="site-nav" aria-label={lang === 'pl' ? 'Główna' : 'Main'} data-nav>
+      <ul role="list">
+        {links.map(([id, label]) => <li><a href={`${home}#${id}`} data-navlink>{label}</a></li>)}
+      </ul>
+      <div class="nav-actions">
+        <a class="lang" href={alternates[other]} hreflang={other} lang={other} aria-label={c.switchLangLabel}>{other.toUpperCase()}</a>
+        <a class="button" href={`${home}#contact`} data-navlink>{c.contact}</a>
+      </div>
+    </nav>
+
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-btn>
+      <span class="open"><Icon name="menu" /><span class="visually-hidden">{c.menu}</span></span>
+      <span class="close"><Icon name="close" /><span class="visually-hidden">{c.close}</span></span>
+    </button>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: fixed; inset: 0 0 auto; z-index: 50; height: var(--header-h);
+    color: var(--text); background: transparent;
+    transition: background-color var(--enter) ease, box-shadow var(--enter) ease;
+  }
+  .site-header.scrolled, .site-header.open {
+    background: rgb(7 45 59 / 0.82);
+    backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    box-shadow: 0 1px 0 rgb(199 220 217 / 0.12);
+  }
+  .bar { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .brand { display: inline-flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; padding: 4px; margin-left: -4px; }
+  .word { font: 500 1.375rem/1 var(--sans); letter-spacing: -0.04em; }
+  .nav { display: flex; align-items: center; gap: 32px; }
+  .nav ul { display: flex; gap: 4px; }
+  .nav ul a {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: var(--radius-control);
+    color: var(--muted); text-decoration: none; font-size: 0.9375rem; font-weight: 500;
+    transition: color var(--feedback) ease;
+  }
+  .nav ul a[aria-current='true'] { color: var(--text); }
+  .nav-actions { display: flex; align-items: center; gap: 12px; }
+  .lang {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px;
+    font: 400 0.8125rem/1 var(--mono); letter-spacing: 0.06em; color: var(--muted); text-decoration: none;
+    border-radius: var(--radius-control); transition: color var(--feedback) ease;
+  }
+  .nav .button { min-height: 44px; padding: 10px 18px; font-size: 0.9375rem; }
+  @media (hover: hover) and (pointer: fine) {
+    .nav ul a:hover, .lang:hover { color: var(--text); }
+  }
+  .menu-btn { display: none; }
+
+  @media (max-width: 960px) {
+    .menu-btn {
+      display: inline-grid; place-items: center; width: 48px; height: 48px; margin-right: -8px;
+      background: none; border: 0; color: var(--text); border-radius: var(--radius-control); cursor: pointer;
+    }
+    .menu-btn .close, .menu-btn[aria-expanded='true'] .open { display: none; }
+    .menu-btn[aria-expanded='true'] .close { display: inline; }
+    .nav {
+      position: fixed; inset: var(--header-h) 0 auto; height: calc(100dvh - var(--header-h));
+      flex-direction: column; align-items: stretch; justify-content: space-between; gap: 32px;
+      padding: 24px var(--margin) max(24px, env(safe-area-inset-bottom));
+      background: var(--ink); visibility: hidden; opacity: 0; transform: translateY(-8px);
+      transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), visibility 0s linear 200ms;
+      overflow-y: auto;
+    }
+    .open .nav { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+    .nav ul { flex-direction: column; gap: 0; }
+    .nav ul a { font-size: 2rem; letter-spacing: -0.04em; color: var(--text); min-height: 60px; padding: 0; border-bottom: 1px solid var(--border); border-radius: 0; width: 100%; }
+    .nav-actions { justify-content: space-between; }
+    .nav-actions .button { flex: 1; min-height: 52px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav { transform: none !important; }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  const btn = header.querySelector<HTMLButtonElement>('[data-menu-btn]')!;
+  const nav = header.querySelector<HTMLElement>('[data-nav]')!;
+
+  // Solid header once the page scrolls
+  const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 24);
+  onScroll();
+  addEventListener('scroll', onScroll, { passive: true });
+
+  // Mobile menu
+  const setOpen = (open: boolean, returnFocus = true) => {
+    btn.setAttribute('aria-expanded', String(open));
+    header.classList.toggle('open', open);
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+    if (open) nav.querySelector<HTMLElement>('a')?.focus();
+    else if (returnFocus) btn.focus();
+  };
+  btn.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && header.classList.contains('open')) setOpen(false);
+  });
+  nav.querySelectorAll('[data-navlink]').forEach((a) =>
+    a.addEventListener('click', () => header.classList.contains('open') && setOpen(false, false)),
+  );
+  matchMedia('(min-width: 961px)').addEventListener('change', (e) => e.matches && setOpen(false, false));
+
+  // Highlight the section in view
+  const links = new Map<string, HTMLAnchorElement>();
+  nav.querySelectorAll<HTMLAnchorElement>('ul a').forEach((a) => links.set(a.hash.slice(1), a));
+  const io = new IntersectionObserver(
+    (entries) => entries.forEach((en) => {
+      const a = links.get(en.target.id);
+      if (a && en.isIntersecting) {
+        links.forEach((l) => l.removeAttribute('aria-current'));
+        a.setAttribute('aria-current', 'true');
+      }
+    }),
+    { rootMargin: '-45% 0px -50% 0px' },
+  );
+  links.forEach((_, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+</script>

@@ -1,0 +1,334 @@
+---
+import Icon from './Icon.astro';
+import { t, serviceIds, priceOf, type Lang } from '../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = t[lang].services;
+const fmt = (n: number) => new Intl.NumberFormat(lang === 'pl' ? 'pl-PL' : 'en-GB').format(n);
+
+// One deck: the seven packages, then monthly maintenance.
+const items = [
+  ...serviceIds.map((id) => ({
+    id: id as string, name: c.items[id].name, desc: c.items[id].desc, tag: c.items[id].tag, fit: c.items[id].fit,
+    pre: c.from, price: fmt(priceOf(id)), unit: c.net,
+  })),
+  {
+    id: 'maintenance', name: c.maintenance.name, desc: c.maintenance.desc, tag: c.maintenanceTag, fit: c.maintenance.fit,
+    pre: '~', price: fmt(c.maintenance.price), unit: c.perMonth,
+  },
+];
+const total = String(items.length).padStart(2, '0');
+
+// What each card shows. Only PerFind's own work (recordings live in /public/work).
+type Media = { video?: string; image?: string; collage?: string[]; icon?: string };
+const media: Record<string, Media> = {
+  static: { video: 'portfolio' },
+  animated: { video: 'wellness-studio' },
+  motion3d: { video: 'home-services' },
+  store: { video: 'store' }, // Shopify demo store (work in progress), recorded with STORE_PASSWORD
+  branding: { image: 'branding' },
+  webapp: { video: 'ossqual' },
+  webmobile: { video: 'linkiac' },
+  maintenance: { collage: ['recruitment', 'linkiac', 'ossqual', 'portfolio'] },
+};
+const nn = (i: number) => String(i + 1).padStart(2, '0');
+---
+<section id="services" class="services cloud" aria-labelledby="services-title" data-deck>
+  <div class="track" data-track>
+    <div class="stage">
+      <div class="wrap layout">
+        <div class="copy">
+          <div class="section-head">
+            <h2 id="services-title" class="heading">{c.title}</h2>
+            <p class="lead">{c.lead}</p>
+          </div>
+
+          <!-- The real content: a price list. With the deck on, one entry shows at a time. -->
+          <ol class="details" role="list">
+            {items.map((it, i) => (
+              <li class="detail" data-i={i}>
+                <div class="info">
+                  <p class="count"><span class="num">{nn(i)}</span> / {total} · {it.tag}</p>
+                  <h3 class="dname">{it.name}</h3>
+                  <p class="desc">{it.desc}</p>
+                  <p class="fit"><span>{c.fitLabel}:</span> {it.fit}</p>
+                </div>
+                <div class="buy">
+                  <p class="price"><span class="unit">{it.pre}</span> <span class="amount">{it.price}</span> <span class="unit">{it.unit}</span></p>
+                  <a class="ask" href="#contact" data-service={it.id}>{c.ask}<Icon name="arrow" /></a>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <!-- Visual mirror of the list above; hidden from assistive tech. -->
+        <div class="deck" aria-hidden="true">
+          <div class="pile" data-pile>
+            {items.map((it) => (
+              <div class="card" data-card>
+                {media[it.id].video && (
+                  <video class="media" muted loop playsinline preload="none" poster={`/work/${media[it.id].video}.webp`} width="1120" height="700" data-card-video>
+                    <source src={`/work/${media[it.id].video}.mp4`} type="video/mp4" />
+                  </video>
+                )}
+                {media[it.id].image && <img class="media" src={`/work/${media[it.id].image}.webp`} alt="" width="1120" height="840" loading="lazy" decoding="async" />}
+                {media[it.id].collage && (
+                  <div class="media collage">
+                    {media[it.id].collage!.map((slug) => <img src={`/work/${slug}.webp`} alt="" width="1120" height="700" loading="lazy" decoding="async" />)}
+                  </div>
+                )}
+                {media[it.id].icon && <div class="media holding"><Icon name={media[it.id].icon!} class="big" /></div>}
+                <div class="face">
+                  <p class="cprice">{it.pre} {it.price} {it.unit}</p>
+                  <p class="cname">{it.name}</p>
+                </div>
+                <div class="shade" data-shade></div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap scope">
+    <div>
+      <h3 class="minor">{c.included.title}</h3>
+      <ul role="list">{c.included.items.map((it) => <li><Icon name="check" class="icon yes" />{it}</li>)}</ul>
+    </div>
+    <div>
+      <h3 class="minor">{c.excluded.title}</h3>
+      <ul role="list">{c.excluded.items.map((it) => <li><Icon name="close" class="icon no" />{it}</li>)}</ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ---------- Base: a plain price list (no JS, reduced motion, short screens) ---------- */
+  .services { padding: clamp(80px, 10vw, 144px) 0; }
+  .details { display: grid; gap: 8px; padding: 8px; border-radius: var(--radius-panel); background: var(--white); box-shadow: 0 0 0 1px var(--border); }
+  .detail {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 32px; align-items: end;
+    padding: 24px; border-radius: var(--radius-control); background: var(--canvas);
+  }
+  .detail + .detail { box-shadow: inset 0 1px 0 var(--border); }
+  .count { font: 400 0.8125rem/1.4 var(--mono); color: var(--muted); }
+  .count .num { color: var(--text); }
+  .dname { margin-top: 8px; font: 500 1.5rem/1.2 var(--sans); letter-spacing: -0.03em; }
+  .desc { margin-top: 8px; max-width: 36em; font-size: 1rem; line-height: 1.55; color: var(--muted); }
+  .fit { margin-top: 12px; font-size: 0.9375rem; color: var(--text); }
+  .fit span { color: var(--muted); }
+  .buy { display: grid; gap: 8px; justify-items: end; }
+  .price { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+  .amount { font: 400 1.75rem/1 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .unit { font-size: 0.875rem; color: var(--muted); }
+  .ask {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+    color: var(--link); font-weight: 600; font-size: 0.9375rem; text-decoration: none; white-space: nowrap;
+  }
+  .ask :global(svg) { width: 18px; height: 18px; transition: transform var(--feedback) var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) {
+    .ask:hover { text-decoration: underline; }
+    .ask:hover :global(svg) { transform: translateX(2px); }
+  }
+  .deck { display: none; }
+
+  .scope { margin-top: 64px; display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); }
+  .scope ul { display: grid; gap: 8px; margin-top: 16px; }
+  .scope li { display: flex; gap: 12px; align-items: center; font-size: 1rem; }
+  .scope :global(.yes) { color: var(--teal); }
+  .scope :global(.no) { color: var(--slate); }
+
+  @media (max-width: 700px) {
+    .detail { grid-template-columns: 1fr; padding: 20px 16px; }
+    .buy { justify-items: start; }
+    .scope { grid-template-columns: 1fr; }
+  }
+
+  /* ---------- Deck mode (set by the script below) ---------- */
+  .on { padding-top: 0; }
+  .on .track { position: relative; height: var(--track-h, 600svh); }
+  .on .stage {
+    position: sticky; top: 0; height: 100svh; overflow: clip;
+    padding-top: var(--header-h); display: grid; align-items: center;
+  }
+  .on .layout {
+    width: 100%; display: grid; align-items: center; gap: 32px;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+  .on .details { display: grid; padding: 0; background: none; box-shadow: none; margin-top: 40px; }
+  .on .detail {
+    grid-area: 1 / 1; display: block; padding: 0; background: none; box-shadow: none;
+    opacity: 0; transform: translateY(8px); pointer-events: none;
+    transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out);
+  }
+  .on .detail.active { opacity: 1; transform: none; pointer-events: auto; }
+  .on .dname { font-size: clamp(1.75rem, 2.6vw, 2.25rem); }
+  .on .buy { margin-top: 24px; justify-items: start; }
+
+  .on .deck { display: block; height: 100%; position: relative; perspective: 1400px; perspective-origin: 50% 30%; }
+  .pile {
+    position: absolute; left: 50%; top: 56%; width: var(--card-w); aspect-ratio: 4 / 3;
+    transform: translate(-50%, -50%);
+  }
+  .services { --card-w: clamp(300px, 32vw, 460px); }
+  .card {
+    position: absolute; inset: 0; border-radius: 20px; overflow: hidden;
+    transform-origin: 50% 100%; backface-visibility: hidden; will-change: transform, opacity;
+    background: var(--ink);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.12) inset, 0 32px 64px -32px rgb(7 45 59 / 0.55);
+  }
+  .media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+  .collage { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 4px; padding: 4px; background: var(--ink); }
+  .collage img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; border-radius: 16px; }
+  .holding { display: grid; place-items: center; padding-bottom: 20%; background: var(--deep); color: var(--foam); }
+  .holding :global(.big) { width: 30%; height: auto; }
+  .card::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgb(7 45 59 / 0) 30%, rgb(7 45 59 / 0.7) 62%, rgb(7 45 59 / 0.96) 100%);
+  }
+  .face { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; justify-content: flex-end; padding: 20px 24px; color: var(--ice); }
+  .cprice { font: 400 0.75rem/1.3 var(--mono); color: var(--foam); }
+  .cname { margin-top: 8px; font: 500 clamp(1.5rem, 2.2vw, 2rem)/1.05 var(--sans); letter-spacing: -0.035em; }
+  .shade { position: absolute; inset: 0; z-index: 2; background: var(--ink); opacity: 0; pointer-events: none; }
+
+  .on .scope { margin-top: 0; padding-top: 64px; }
+
+  @media (max-width: 900px) {
+    .services { --card-w: min(84vw, 360px, 40svh); }
+    .on .layout { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; height: 100%; align-items: stretch; padding-top: 16px; padding-bottom: 24px; }
+    .on .stage { align-items: stretch; }
+    .on .copy { display: contents; }
+    .on .section-head { grid-row: 1; }
+    .on .section-head .heading { font-size: 1.75rem; }
+    .on .section-head .lead { margin-top: 4px; font-size: 0.875rem; }
+    /* Text sits under the deck here, so cut the pit off at the deck's bottom edge. */
+    .on .deck { grid-row: 2; clip-path: inset(-100vh -50vw 0 -50vw); }
+    .on .details { grid-row: 3; margin-top: 0; }
+    .on .dname { font-size: 1.375rem; margin-top: 4px; }
+    .on .desc { margin-top: 4px; font-size: 0.9375rem; }
+    .on .fit { display: none; }
+    .on .buy { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; }
+  }
+</style>
+
+<script>
+  const section = document.querySelector<HTMLElement>('[data-deck]')!;
+
+  // "Ask about this package" pre-selects the package in the contact form.
+  section.querySelectorAll<HTMLAnchorElement>('[data-service]').forEach((a) =>
+    a.addEventListener('click', () => {
+      const select = document.querySelector<HTMLSelectElement>('#f-service');
+      if (select) select.value = a.dataset.service!;
+    }),
+  );
+
+  const track = section.querySelector<HTMLElement>('[data-track]')!;
+  const cards = [...section.querySelectorAll<HTMLElement>('[data-card]')];
+  const shades = cards.map((c) => c.querySelector<HTMLElement>('[data-shade]')!);
+  const details = [...section.querySelectorAll<HTMLElement>('.detail')];
+  const videos = cards.map((c) => c.querySelector<HTMLVideoElement>('[data-card-video]'));
+  const N = cards.length;
+  const PER_CARD = 70; // svh of scrolling per card
+
+  const motionOK = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 560px)');
+  let on = false, raf = 0, active = -1, visible = false;
+
+  const smooth = (x: number) => x * x * (3 - 2 * x);
+  const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
+
+  // Scroll position → deck position, with a short rest on each card so it can be read.
+  function progress() {
+    const r = track.getBoundingClientRect();
+    const span = r.height - innerHeight;
+    const raw = clamp(-r.top / span, 0, 1) * (N - 1);
+    const i = Math.floor(raw);
+    return i + smooth(clamp((raw - i - 0.2) / 0.6, 0, 1));
+  }
+
+  function render() {
+    raf = 0;
+    const p = progress();
+    const h = cards[0].offsetHeight;
+    cards.forEach((card, i) => {
+      const d = i - p;
+      let ty, rx, tz, s, shade, op;
+      if (d >= 0) {
+        // Waiting behind the crest: lean back, rise and flatten with distance.
+        rx = 66 * (1 - Math.exp(-1.1 * d));
+        // Lift by what the tilt hides, plus a peek that shrinks with distance.
+        const peek = (h * 0.16 * (1 - Math.exp(-0.55 * d))) / (1 - Math.exp(-0.55));
+        ty = -(h * (1 - Math.cos((rx * Math.PI) / 180)) + peek);
+        tz = -d * 30;
+        s = 1 - 0.035 * Math.min(d, 4);
+        shade = Math.min(d * 0.16, 0.55);
+        op = clamp(5 - d, 0, 1);
+      } else {
+        // Past the crest: fold forward and fall straight down into the pit.
+        const e = -d;
+        rx = Math.min(e * 1.5, 1) * 74; // hinged at the top edge: tips face-up as it sinks
+        ty = (e * 1.1 + e * e * 0.9) * h;
+        tz = e * 80;
+        s = 1;
+        shade = Math.min(e * 0.5, 0.5);
+        op = clamp(1.6 - e, 0, 1);
+      }
+      card.style.transform = `translate3d(0, ${ty.toFixed(1)}px, ${tz.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) scale(${s.toFixed(3)})`;
+      card.style.opacity = op.toFixed(3);
+      card.style.transformOrigin = d >= 0 ? '50% 100%' : '50% 0%';
+      card.style.zIndex = String(d >= 0 ? 100 - Math.round(d * 10) : 101);
+      shades[i].style.opacity = shade.toFixed(3);
+    });
+
+    const idx = Math.round(p);
+    if (idx !== active) {
+      active = idx;
+      details.forEach((d, i) => d.classList.toggle('active', i === idx));
+    }
+    playFront();
+  }
+  // Only the card at the crest plays its recording.
+  // Plays only once the pinned deck is actually on screen, not when its edge first appears.
+  function playFront() {
+    const r = track.getBoundingClientRect();
+    const inView = r.top < innerHeight * 0.4 && r.bottom > innerHeight * 0.6;
+    videos.forEach((v, i) => {
+      if (!v) return;
+      if (on && visible && inView && i === active) { if (v.paused) v.play().catch(() => {}); }
+      else if (!v.paused) v.pause();
+    });
+  }
+  const schedule = () => { if (on && visible && !raf) raf = requestAnimationFrame(render); };
+
+  function setMode() {
+    on = motionOK.matches;
+    section.classList.toggle('on', on);
+    if (on) {
+      track.style.setProperty('--track-h', `${100 + (N - 1) * PER_CARD}svh`);
+      active = -1;
+      render();
+    } else {
+      cards.forEach((c) => { c.style.transform = ''; c.style.opacity = ''; });
+      playFront();
+      details.forEach((d) => d.classList.remove('active'));
+    }
+  }
+
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; schedule(); playFront(); }).observe(track);
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('resize', schedule);
+  motionOK.addEventListener('change', setMode);
+  setMode();
+
+  // Keyboard and screen-reader users: focusing an entry brings its card to the crest.
+  details.forEach((d, i) =>
+    d.addEventListener('focusin', () => {
+      if (!on || i === active) return;
+      const top = track.getBoundingClientRect().top + scrollY;
+      const span = track.offsetHeight - innerHeight;
+      scrollTo({ top: top + (i / (N - 1)) * span, behavior: 'instant' });
+    }),
+  );
+</script>

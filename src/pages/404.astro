@@ -1,0 +1,10 @@
+---
+import SimplePage from '../components/SimplePage.astro';
+import { t, routes } from '../data/site';
+const pl = t.pl.notFound, en = t.en.notFound;
+---
+<SimplePage lang="pl" title={pl.title} description={pl.lead} alternates={{ pl: '/404/', en: '/404/' }} noindex>
+  <p class="lead">{pl.lead}</p>
+  <p lang="en">{en.title}. {en.lead}</p>
+  <div class="actions"><a class="button" href={routes.pl.home}>{pl.back}</a><a class="button ghost" href={routes.en.home} lang="en">{en.back}</a></div>
+</SimplePage>

@@ -1,0 +1,37 @@
+---
+import SimplePage from '../../components/SimplePage.astro';
+import { routes, contact } from '../../data/site';
+// PLACEHOLDER: company legal details (see docs/PLACEHOLDERS.md)
+const controller = '[Full company name], [address], NIP [number]';
+---
+<SimplePage lang="en" title="Privacy policy" description="How PerFind handles personal data sent through the contact form, email and phone." alternates={{ pl: routes.pl.privacy, en: routes.en.privacy }}>
+  <p>Last updated: December 2026</p>
+
+  <h2>Who controls your data</h2>
+  <p>The data controller is {controller} (“PerFind”). Contact for data matters: <a href={`mailto:${contact.email}`}>{contact.email}</a>, phone {contact.phoneDisplay}.</p>
+
+  <h2>What we collect and why</h2>
+  <p>When you send the form we receive your name, email address, optionally your phone number, the package you chose and your project description. We use them only to reply to your enquiry and prepare a proposal.</p>
+  <ul>
+    <li>Legal basis: steps taken at your request before entering into a contract (Art. 6(1)(b) GDPR) and our legitimate interest in answering correspondence (Art. 6(1)(f) GDPR).</li>
+    <li>Providing data is voluntary, but we can’t reply without an email address.</li>
+  </ul>
+
+  <h2>Who receives your data</h2>
+  <ul>
+    <li>Cloudflare — website hosting and form handling.</li>
+    <li>Resend — delivering form messages to our inbox.</li>
+    <li>Google (Google Workspace) — our email.</li>
+  </ul>
+  <p>Some of these providers may process data outside the European Economic Area, under Standard Contractual Clauses or a European Commission adequacy decision (EU-US Data Privacy Framework).</p>
+
+  <h2>How long we keep it</h2>
+  <p>Enquiries that don’t lead to a project are deleted within 12 months. If we sign a contract, we keep data for its duration and for as long as the law requires (e.g. tax rules).</p>
+
+  <h2>Your rights</h2>
+  <p>You have the right to access, correct, delete, restrict, port and object to the processing of your data. Email <a href={`mailto:${contact.email}`}>{contact.email}</a>. You can also complain to the Polish supervisory authority (Prezes UODO, uodo.gov.pl).</p>
+
+  <h2>Cookies and statistics</h2>
+  <p>This website uses no cookies and stores nothing on your device. We measure visits with a cookie-free tool (Cloudflare Web Analytics) that doesn’t identify individuals.</p>
+  <p>Project recordings are hosted on our own server. When you click “Try it live”, an external website loads in a frame — from then on its own privacy and cookie rules apply.</p>
+</SimplePage>

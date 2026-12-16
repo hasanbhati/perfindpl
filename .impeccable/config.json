@@ -1,0 +1,20 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "createdAt": "2026-12-15T15:19:27.518Z",
+        "reason": "PerFind Rise brand kit (01-Guide/PerFind_Rise_Guidelines.pdf p.8) mandates Geist for all type"
+      },
+      {
+        "rule": "overused-font",
+        "value": "geist mono",
+        "createdAt": "2026-12-15T15:19:27.657Z",
+        "reason": "PerFind Rise brand kit (Guidelines p.8) mandates Geist Mono for labels and data"
+      }
+    ]
+  }
+}

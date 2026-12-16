@@ -1,0 +1,45 @@
+@font-face{font-family:'Geist';font-style:normal;font-weight:400;font-display:swap;src:url('../04-Fonts/Geist-Regular.ttf') format('truetype')}
+@font-face{font-family:'Geist';font-style:normal;font-weight:500;font-display:swap;src:url('../04-Fonts/Geist-Medium.ttf') format('truetype')}
+@font-face{font-family:'Geist';font-style:normal;font-weight:600;font-display:swap;src:url('../04-Fonts/Geist-SemiBold.ttf') format('truetype')}
+@font-face{font-family:'Geist Mono';font-style:normal;font-weight:400;font-display:swap;src:url('../04-Fonts/GeistMono-Regular.ttf') format('truetype')}
+:root{
+  --pf-ink:#072D3B;
+  --pf-teal:#007D79;
+  --pf-mint:#10D2A3;
+  --pf-white:#FFFFFF;
+  --pf-cloud:#F3F8F7;
+  --pf-slate:#486570;
+  --pf-line:#C7DCD9;
+  --pf-deep:#005F5D;
+  --pf-ice:#F0FFFC;
+  --pf-surf:#1EABA5;
+  --pf-foam:#66F2B7;
+  --pf-space-4:4px;
+  --pf-space-8:8px;
+  --pf-space-12:12px;
+  --pf-space-16:16px;
+  --pf-space-24:24px;
+  --pf-space-32:32px;
+  --pf-space-48:48px;
+  --pf-space-64:64px;
+  --pf-space-96:96px;
+  --pf-space-128:128px;
+  --pf-sans:'Geist',Arial,sans-serif;
+  --pf-mono:'Geist Mono',Consolas,monospace;
+  --pf-feedback:160ms; --pf-enter:320ms;
+  --pf-control:8px; --pf-panel:16px;
+}
+:root,.pf-light{--pf-canvas:var(--pf-white);--pf-text:var(--pf-ink);--pf-muted:var(--pf-slate);--pf-action:var(--pf-teal);--pf-on-action:var(--pf-white);--pf-link:var(--pf-teal);--pf-hover:var(--pf-deep)}
+.pf-dark{--pf-canvas:var(--pf-ink);--pf-text:var(--pf-ice);--pf-muted:var(--pf-line);--pf-action:var(--pf-mint);--pf-on-action:var(--pf-ink);--pf-link:var(--pf-foam);--pf-hover:var(--pf-foam)}
+.pf-surface{color:var(--pf-text);background:var(--pf-canvas);font:400 1.125rem/1.55556 var(--pf-sans)}
+.pf-display{font:500 clamp(2.5rem,5.75vw,4.75rem)/1.05263 var(--pf-sans);letter-spacing:-.055em}
+.pf-heading{font:500 clamp(2rem,4vw,2.75rem)/1.09091 var(--pf-sans);letter-spacing:-.04em}
+.pf-subhead{font:500 1.625rem/1.23077 var(--pf-sans);letter-spacing:-.025em}
+.pf-label{font:400 .75rem/1.33333 var(--pf-mono);text-transform:uppercase;letter-spacing:.06em}
+.pf-button{display:inline-flex;align-items:center;justify-content:center;gap:24px;min-height:48px;box-sizing:border-box;padding:12px 20px;border:0;border-radius:var(--pf-control);background:var(--pf-action);color:var(--pf-on-action);font:600 1rem/1.5 var(--pf-sans);letter-spacing:-.01em;cursor:pointer;text-decoration:none;transition:background-color var(--pf-feedback) ease-out,transform var(--pf-feedback) ease-out}
+.pf-button:hover{background:var(--pf-hover)}
+.pf-button:active{transform:translateY(1px)}
+.pf-button:disabled{background:var(--pf-line);color:var(--pf-slate);cursor:default;transform:none}
+.pf-link{color:var(--pf-link);text-decoration:underline;text-underline-offset:.2em}
+.pf-surface :focus-visible{outline:3px solid var(--pf-text);outline-offset:4px}
+@media(prefers-reduced-motion:reduce){:root{--pf-feedback:0ms;--pf-enter:0ms}.pf-button:active{transform:none}}

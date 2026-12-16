@@ -1,0 +1,210 @@
+---
+import Icon from './Icon.astro';
+import { t, contact, routes, serviceIds, type Lang } from '../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = t[lang].contact;
+const f = c.form;
+const s = t[lang].services;
+---
+<section id="contact" class="section dark" aria-labelledby="contact-title">
+  <div class="wrap layout">
+    <div class="intro">
+      <h2 id="contact-title" class="heading">{c.title}</h2>
+      <p class="lead">{c.lead}</p>
+
+      <p class="or">{c.or}</p>
+      <ul class="routes" role="list">
+        <li><a href={contact.phoneHref}><span><span class="k">{c.call}</span><span class="v">{contact.phoneDisplay}</span></span></a></li>
+        <li><a href={contact.whatsapp} target="_blank" rel="noopener"><span><span class="k">{c.whatsapp}</span><span class="v">{contact.phoneDisplay}</span></span></a></li>
+        <li><a href={`mailto:${contact.email}`}><span><span class="k">{c.email}</span><span class="v">{contact.email}</span></span></a></li>
+      </ul>
+    </div>
+
+    <form class="form" action="/api/contact/" method="post" novalidate data-form>
+      <input type="hidden" name="lang" value={lang} />
+      <input type="hidden" name="ts" value="" data-ts />
+      <input type="hidden" name="id" value="" data-id />
+      <div class="hp" aria-hidden="true">
+        <label for="f-website">Website</label>
+        <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <div class="row two">
+        <div class="field">
+          <label for="f-name">{f.name}</label>
+          <input id="f-name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="100" aria-describedby="e-name" />
+          <p class="err" id="e-name" data-err="name" data-msg={f.errors.name}></p>
+        </div>
+        <div class="field">
+          <label for="f-email">{f.email}</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" required maxlength="200" aria-describedby="e-email" />
+          <p class="err" id="e-email" data-err="email" data-msg={f.errors.email}></p>
+        </div>
+      </div>
+      <div class="row two">
+        <div class="field">
+          <label for="f-phone">{f.phone} <span class="opt">{f.optional}</span></label>
+          <input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="30" />
+        </div>
+        <div class="field">
+          <label for="f-service">{f.service} <span class="opt">{f.optional}</span></label>
+          <div class="select">
+            <select id="f-service" name="service">
+              <option value="">{f.servicePlaceholder}</option>
+              {serviceIds.map((id) => <option value={id}>{s.items[id].name}</option>)}
+              <option value="maintenance">{f.maintenance}</option>
+              <option value="other">{f.other}</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-message">{f.message}</label>
+        <p class="hint" id="h-message">{f.messageHint}</p>
+        <textarea id="f-message" name="message" rows="6" required minlength="10" maxlength="4000" aria-describedby="h-message e-message"></textarea>
+        <p class="err" id="e-message" data-err="message" data-msg={f.errors.message}></p>
+      </div>
+
+      <p class="privacy">{f.privacy} <a href={routes[lang].privacy}>{f.privacyLink}</a>.</p>
+
+      <div class="submit-row">
+        <button class="button" type="submit" data-submit data-sending={f.sending}>
+          <span data-label>{f.submit}</span><Icon name="arrow" />
+        </button>
+      </div>
+      <div class="status" role="status" aria-live="polite" data-status
+        data-success={f.success} data-server={f.errors.server} data-rate={f.errors.rate}></div>
+    </form>
+  </div>
+</section>
+
+<style>
+  .layout { position: relative; display: grid; grid-template-columns: 5fr 7fr; gap: clamp(40px, 6vw, 96px); align-items: start; }
+  .intro { display: grid; gap: 16px; }
+  .or { margin-top: 32px; font-weight: 500; }
+  .routes { display: grid; gap: 8px; }
+  .routes a {
+    display: flex; align-items: center; gap: 16px; padding: 14px 16px; border-radius: 12px;
+    color: var(--text); text-decoration: none; box-shadow: inset 0 0 0 1px var(--border);
+    transition: background-color var(--feedback) ease, transform var(--feedback) var(--ease-out);
+  }
+  .routes a:active { transform: scale(0.98); }
+  .routes a > span { display: grid; }
+  .k { font-size: 0.875rem; color: var(--muted); }
+  .v { font-weight: 500; overflow-wrap: anywhere; }
+  @media (hover: hover) and (pointer: fine) { .routes a:hover { background: rgb(240 255 252 / 0.05); } }
+
+  .form { display: grid; gap: 20px; padding: clamp(24px, 3.5vw, 40px); border-radius: 20px; background: var(--ink-2); box-shadow: 0 0 0 1px var(--border); }
+  .row.two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: end; }
+  .field { display: grid; gap: 8px; align-content: start; }
+  label { font-weight: 500; font-size: 0.9375rem; }
+  .opt, .hint { color: var(--muted); font-weight: 400; }
+  .hint { font-size: 0.875rem; margin-top: -4px; }
+  input, select, textarea {
+    width: 100%; min-height: 52px; padding: 12px 14px; border-radius: var(--radius-control);
+    border: 1px solid rgb(199 220 217 / 0.28); background: var(--ink); color: var(--text);
+    font-size: 1rem; /* >=16px keeps iOS from zooming */
+    transition: border-color var(--feedback) ease, box-shadow var(--feedback) ease;
+  }
+  textarea { resize: vertical; min-height: 150px; line-height: 1.5; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; border-color: var(--mint); box-shadow: 0 0 0 3px rgb(16 210 163 / 0.35); }
+  [aria-invalid='true'] { border-color: #ff9b8a; }
+  .select { position: relative; }
+  .select::after { content: ''; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none; }
+  select { appearance: none; padding-right: 40px; }
+  .err { color: #ffb4a6; font-size: 0.875rem; }
+  .err:empty { display: none; }
+  .err::before { content: '! '; font-weight: 600; }
+  .privacy { font-size: 0.875rem; color: var(--muted); }
+  .privacy a { color: var(--link); }
+  .submit-row { display: flex; }
+  .submit-row .button { min-width: 220px; }
+  .button [data-label] { transition: opacity 200ms ease, filter 200ms ease; }
+  .busy [data-label] { opacity: 0.7; filter: blur(0.5px); }
+  .status:empty { display: none; }
+  .status { padding: 14px 16px; border-radius: var(--radius-control); font-weight: 500; }
+  .status.ok { background: rgb(16 210 163 / 0.14); color: var(--foam); box-shadow: inset 0 0 0 1px rgb(102 242 183 / 0.4); }
+  .status.bad { background: rgb(255 155 138 / 0.12); color: #ffc9bf; box-shadow: inset 0 0 0 1px rgb(255 155 138 / 0.4); }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) { .row.two { grid-template-columns: 1fr; } .submit-row .button { width: 100%; } }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-form]')!;
+  const status = form.querySelector<HTMLElement>('[data-status]')!;
+  const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+  const label = submit.querySelector<HTMLElement>('[data-label]')!;
+  const idleLabel = label.textContent!;
+  form.querySelector<HTMLInputElement>('[data-ts]')!.value = String(Date.now());
+  const newId = () => (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2));
+  const idField = form.querySelector<HTMLInputElement>('[data-id]')!;
+  idField.value = newId();
+
+  if (new URLSearchParams(location.search).get('form') === 'error') {
+    status.className = 'status bad';
+    status.textContent = status.dataset.server!;
+  }
+
+  const fields = ['name', 'email', 'message'] as const;
+  const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+
+  function check(name: (typeof fields)[number]): boolean {
+    const el = form.elements.namedItem(name) as HTMLInputElement;
+    const v = el.value.trim();
+    const ok = name === 'email' ? emailOk(v) : v.length >= (name === 'name' ? 2 : 10);
+    const err = form.querySelector<HTMLElement>(`[data-err="${name}"]`)!;
+    el.setAttribute('aria-invalid', String(!ok));
+    err.textContent = ok ? '' : err.dataset.msg!;
+    return ok;
+  }
+  // Validate a field after the user leaves it, then live once it has been marked invalid.
+  fields.forEach((n) => {
+    const el = form.elements.namedItem(n) as HTMLInputElement;
+    el.addEventListener('blur', () => el.value && check(n));
+    el.addEventListener('input', () => el.getAttribute('aria-invalid') === 'true' && check(n));
+  });
+
+  let sending = false;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (sending) return;
+    const bad = fields.filter((n) => !check(n));
+    if (bad.length) { (form.elements.namedItem(bad[0]) as HTMLElement).focus(); return; }
+
+    sending = true;
+    submit.disabled = true;
+    submit.classList.add('busy');
+    label.textContent = submit.dataset.sending!;
+    status.textContent = '';
+    status.className = 'status';
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        form.reset();
+        idField.value = newId();
+        status.className = 'status ok';
+        status.textContent = status.dataset.success!;
+      } else if (data.errors) {
+        Object.keys(data.errors).forEach((n) => fields.includes(n as never) && check(n as never));
+        throw new Error('invalid');
+      } else {
+        status.className = 'status bad';
+        status.textContent = res.status === 429 ? status.dataset.rate! : status.dataset.server!;
+      }
+    } catch (err) {
+      if ((err as Error).message !== 'invalid') {
+        status.className = 'status bad';
+        status.textContent = status.dataset.server!;
+      }
+    } finally {
+      sending = false;
+      submit.disabled = false;
+      submit.classList.remove('busy');
+      label.textContent = idleLabel;
+    }
+  });
+</script>

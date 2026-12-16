@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="85mm" height="55mm" viewBox="0 0 850 550"><rect width="850" height="550" fill="#FFFFFF"/>
+<text x="51" y="94" font-family="Geist, Arial, sans-serif" font-size="52" fill="#072D3B" letter-spacing="-2.6" font-weight="500">[Your name]</text>
+<text x="53" y="150" font-family="Geist, Arial, sans-serif" font-size="28" fill="#007D79" letter-spacing="-0.28" font-weight="400">[Role]   /   PerFind</text>
+<rect x="53" y="306" width="744" height="2" fill="#C7DCD9"/>
+<text x="53" y="385" font-family="Geist, Arial, sans-serif" font-size="32" fill="#072D3B" letter-spacing="-0.48" font-weight="400">[Email address]</text>
+<text x="53" y="437" font-family="Geist, Arial, sans-serif" font-size="32" fill="#072D3B" letter-spacing="-0.48" font-weight="400">[Phone number]</text>
+<text x="53" y="489" font-family="Geist, Arial, sans-serif" font-size="32" fill="#007D79" letter-spacing="-0.48" font-weight="400">[Website]</text>
+</svg>

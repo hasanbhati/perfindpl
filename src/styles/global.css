@@ -1,0 +1,105 @@
+/* PerFind / Rise — global styles. Values come from the brand kit (06-Web/perfind.css, tokens.json). */
+@font-face { font-family: 'Geist'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/Geist-Regular.woff2') format('woff2'); }
+@font-face { font-family: 'Geist'; font-style: normal; font-weight: 500; font-display: swap; src: url('/fonts/Geist-Medium.woff2') format('woff2'); }
+@font-face { font-family: 'Geist'; font-style: normal; font-weight: 600; font-display: swap; src: url('/fonts/Geist-SemiBold.woff2') format('woff2'); }
+@font-face { font-family: 'Geist Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/GeistMono-Regular.woff2') format('woff2'); }
+
+:root {
+  --ink: #072d3b; --teal: #007d79; --mint: #10d2a3; --white: #fff; --cloud: #f3f8f7;
+  --slate: #486570; --line: #c7dcd9; --deep: #005f5d; --ice: #f0fffc; --surf: #1eaba5; --foam: #66f2b7;
+  --ink-2: #0b3a4a; /* raised surface on Ink */
+
+  --sans: 'Geist', Arial, sans-serif;
+  --mono: 'Geist Mono', Consolas, monospace;
+
+  --feedback: 160ms; --enter: 320ms;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  --radius-control: 8px; --radius-panel: 16px;
+  --gutter: 24px; --margin: clamp(16px, 4vw, 48px); --max: 1280px;
+  --header-h: 72px;
+
+  /* light theme (default) */
+  --canvas: var(--white); --text: var(--ink); --muted: var(--slate); --border: var(--line);
+  --action: var(--teal); --on-action: var(--white); --link: var(--teal); --hover: var(--deep); --panel: var(--cloud);
+  color-scheme: light;
+}
+.dark {
+  --canvas: var(--ink); --text: var(--ice); --muted: var(--line); --border: rgb(199 220 217 / 0.18);
+  --action: var(--mint); --on-action: var(--ink); --link: var(--foam); --hover: var(--foam); --panel: var(--ink-2);
+  color-scheme: dark;
+}
+.cloud { --canvas: var(--cloud); --panel: var(--white); }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { overflow-x: clip; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 16px); }
+body {
+  margin: 0; background: var(--canvas); color: var(--text);
+  font: 400 1.125rem/1.5556 var(--sans);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+img, video, svg, canvas { display: block; max-width: 100%; }
+img, video { height: auto; }
+h1, h2, h3, p, ul, ol, dl, figure { margin: 0; }
+ul[role='list'], ol[role='list'] { list-style: none; padding: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--link); text-underline-offset: 0.2em; }
+::selection { background: var(--mint); color: var(--ink); }
+
+:focus-visible { outline: 3px solid var(--text); outline-offset: 4px; border-radius: 2px; }
+
+/* ---------- Type ---------- */
+.display { font: 500 clamp(2.5rem, 6.2vw, 5.25rem)/1.02 var(--sans); letter-spacing: -0.055em; text-wrap: balance; }
+.heading { font: 500 clamp(2rem, 4vw, 2.75rem)/1.09 var(--sans); letter-spacing: -0.04em; text-wrap: balance; }
+.subhead { font: 500 1.625rem/1.23 var(--sans); letter-spacing: -0.025em; }
+.label { font: 400 0.75rem/1.333 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+/* Small sentence-case heading for groups (scope lists, footer columns) */
+.minor { font: 500 1rem/1.4 var(--sans); letter-spacing: -0.01em; color: var(--text); }
+/* Blueprint notes: prices, step numbers, years, statuses */
+.note-mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.lead { font-size: clamp(1.125rem, 1.6vw, 1.25rem); line-height: 1.55; color: var(--muted); max-width: 38em; text-wrap: pretty; }
+.muted { color: var(--muted); }
+
+/* ---------- Layout ---------- */
+.wrap { width: 100%; max-width: calc(var(--max) + 2 * var(--margin)); margin-inline: auto; padding-inline: var(--margin); }
+.section { padding-block: clamp(80px, 11vw, 144px); background: var(--canvas); color: var(--text); position: relative; }
+.section-head { display: grid; gap: 16px; margin-bottom: clamp(40px, 6vw, 72px); max-width: 52rem; }
+
+/* ---------- Buttons ---------- */
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 16px;
+  min-height: 48px; padding: 12px 20px; border: 0; border-radius: var(--radius-control);
+  background: var(--action); color: var(--on-action);
+  font: 600 1rem/1.5 var(--sans); letter-spacing: -0.01em; text-decoration: none; cursor: pointer;
+  transition: background-color var(--feedback) ease, transform var(--feedback) var(--ease-out);
+  -webkit-tap-highlight-color: transparent; user-select: none;
+}
+.button svg { width: 20px; height: 20px; flex: none; transition: transform var(--feedback) var(--ease-out); }
+.button:active { transform: scale(0.97); }
+.button:disabled { background: var(--line); color: var(--slate); cursor: default; transform: none; }
+.button.ghost { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
+@media (hover: hover) and (pointer: fine) {
+  .button:hover { background: var(--hover); }
+  .button.ghost:hover { background: rgb(127 127 127 / 0.08); }
+  .button:hover svg { transform: translate(2px, -2px); }
+}
+.text-link { color: var(--link); text-decoration: underline; text-underline-offset: 0.2em; font-weight: 500; }
+
+.icon { width: 24px; height: 24px; flex: none; }
+
+
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.skip-link { position: fixed; left: 16px; top: 12px; z-index: 100; background: var(--white); color: var(--ink); padding: 12px 16px; border-radius: var(--radius-control); font-weight: 600; transform: translateY(-200%); }
+.skip-link:focus { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --feedback: 0ms; --enter: 0ms; }
+  html { scroll-behavior: auto; }
+  .button:active { transform: none; }
+}
+@media (forced-colors: active) {
+  .button { border: 1px solid ButtonText; }
+}

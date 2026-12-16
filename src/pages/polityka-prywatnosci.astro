@@ -1,0 +1,37 @@
+---
+import SimplePage from '../components/SimplePage.astro';
+import { routes, contact } from '../data/site';
+// PLACEHOLDER: company legal details (see docs/PLACEHOLDERS.md)
+const controller = '[Pełna nazwa firmy], [adres], NIP [numer]';
+---
+<SimplePage lang="pl" title="Polityka prywatności" description="Jak PerFind przetwarza dane osobowe przekazane przez formularz kontaktowy, e-mail i telefon." alternates={{ pl: routes.pl.privacy, en: routes.en.privacy }}>
+  <p>Ostatnia aktualizacja: grudzień 2026</p>
+
+  <h2>Kto jest administratorem danych</h2>
+  <p>Administratorem danych jest {controller} („PerFind”). Kontakt w sprawie danych: <a href={`mailto:${contact.email}`}>{contact.email}</a>, tel. {contact.phoneDisplay}.</p>
+
+  <h2>Jakie dane zbieramy i po co</h2>
+  <p>Gdy wysyłasz formularz, otrzymujemy imię i nazwisko, adres e-mail, opcjonalnie numer telefonu, wybrany pakiet i opis projektu. Używamy ich wyłącznie po to, aby odpowiedzieć na zapytanie i przygotować ofertę.</p>
+  <ul>
+    <li>Podstawa prawna: działania przed zawarciem umowy na Twoje żądanie (art. 6 ust. 1 lit. b RODO) oraz nasz prawnie uzasadniony interes w odpowiadaniu na korespondencję (art. 6 ust. 1 lit. f RODO).</li>
+    <li>Podanie danych jest dobrowolne, ale bez adresu e-mail nie możemy odpowiedzieć.</li>
+  </ul>
+
+  <h2>Komu przekazujemy dane</h2>
+  <ul>
+    <li>Cloudflare — hosting strony i obsługa formularza.</li>
+    <li>Resend — dostarczenie wiadomości z formularza na naszą skrzynkę.</li>
+    <li>Google (Google Workspace) — nasza poczta e-mail.</li>
+  </ul>
+  <p>Niektórzy z tych dostawców mogą przetwarzać dane poza Europejskim Obszarem Gospodarczym. Odbywa się to na podstawie standardowych klauzul umownych lub decyzji Komisji Europejskiej (EU-US Data Privacy Framework).</p>
+
+  <h2>Jak długo przechowujemy dane</h2>
+  <p>Zapytania, które nie zakończyły się współpracą, usuwamy najpóźniej po 12 miesiącach. Jeśli podpiszemy umowę, dane przechowujemy przez czas jej trwania i tak długo, jak wymagają tego przepisy (np. podatkowe).</p>
+
+  <h2>Twoje prawa</h2>
+  <p>Masz prawo dostępu do danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, przeniesienia oraz sprzeciwu wobec przetwarzania. Napisz na <a href={`mailto:${contact.email}`}>{contact.email}</a>. Możesz też złożyć skargę do Prezesa Urzędu Ochrony Danych Osobowych (uodo.gov.pl).</p>
+
+  <h2>Pliki cookie i statystyki</h2>
+  <p>Ta strona nie używa plików cookie i nie zapisuje niczego na Twoim urządzeniu. Statystyki odwiedzin mierzymy narzędziem bez plików cookie (Cloudflare Web Analytics), które nie identyfikuje poszczególnych osób.</p>
+  <p>Nagrania realizacji są hostowane na naszym serwerze. Gdy klikniesz „Wypróbuj na żywo”, w ramce wczytuje się zewnętrzna strona — od tego momentu obowiązują jej własne zasady prywatności i plików cookie.</p>
+</SimplePage>

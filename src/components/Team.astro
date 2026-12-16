@@ -1,0 +1,42 @@
+---
+import { t, type Lang } from '../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = t[lang].team;
+// PLACEHOLDER: add photos as /public/team/<file>.webp and set `photo` below (see docs/PLACEHOLDERS.md).
+const photos: Record<string, string | undefined> = { 'Hasan Bhati': undefined, Mikolaj: undefined };
+---
+<section id="team" class="section cloud" aria-labelledby="team-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="team-title" class="heading">{c.title}</h2>
+    </div>
+    <ul class="people" role="list">
+      {c.people.map((p) => (
+        <li class="person">
+          {photos[p.name]
+            ? <img class="photo" src={photos[p.name]} alt={p.name} width="160" height="160" loading="lazy" />
+            : <span class="photo mono" aria-hidden="true">{p.initials}</span>}
+          <div>
+            <h3 class="subhead">{p.name}</h3>
+            <p class="role">{p.role}</p>
+            <p class="muted bio">{p.bio}</p>
+            {p.linkedin && <a class="text-link" href={p.linkedin} target="_blank" rel="noopener">LinkedIn</a>}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .people { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gutter); }
+  .person { display: grid; grid-template-columns: 120px 1fr; gap: 28px; align-items: start; padding: 32px; border-radius: var(--radius-panel); background: var(--white); box-shadow: 0 0 0 1px var(--border); }
+  .photo { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; }
+  .mono { display: grid; place-items: center; background: var(--ink); color: var(--foam); font: 500 2.25rem/1 var(--sans); letter-spacing: -0.04em; }
+  .role { margin-top: 4px; font: 400 0.8125rem/1.4 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--teal); }
+  .bio { margin-top: 12px; font-size: 1.0625rem; }
+  .text-link { display: inline-block; margin-top: 12px; }
+  @media (max-width: 900px) { .people { grid-template-columns: 1fr; } }
+  @media (max-width: 480px) { .person { grid-template-columns: 1fr; padding: 24px; } .photo { width: 88px; height: 88px; } }
+</style>

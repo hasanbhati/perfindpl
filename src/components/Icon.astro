@@ -1,0 +1,12 @@
+---
+// Inline brand interface icon (03-Icons/Interface). Decorative unless `label` is given.
+const files = import.meta.glob<string>('../icons/*.svg', { query: '?raw', import: 'default', eager: true });
+interface Props { name: string; label?: string; class?: string }
+const { name, label, class: cls = 'icon' } = Astro.props;
+const raw = files[`../icons/${name}.svg`];
+if (!raw) throw new Error(`Unknown icon: ${name}`);
+const svg = raw
+  .replace(/\s(color|width|height)="[^"]*"/g, '')
+  .replace('<svg', `<svg class="${cls}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true" focusable="false"'}`);
+---
+<Fragment set:html={svg} />

@@ -1,0 +1,467 @@
+---
+import Icon from './Icon.astro';
+import { t, projects, type Lang } from '../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = t[lang].work;
+const pl = lang === 'pl';
+const desktop = pl ? 'Komputer' : 'Desktop';
+const mobile = pl ? 'Telefon' : 'Phone';
+const ui = {
+  carousel: pl ? 'Realizacje — karuzela. Strzałki w lewo i w prawo zmieniają projekt.' : 'Projects carousel. Use the left and right arrow keys to change project.',
+  prev: pl ? 'Poprzedni projekt' : 'Previous project',
+  next: pl ? 'Następny projekt' : 'Next project',
+  pause: pl ? 'Wstrzymaj pokaz' : 'Pause slideshow',
+  play: pl ? 'Wznów pokaz' : 'Play slideshow',
+  slide: pl ? 'Projekt' : 'Project',
+  of: pl ? 'z' : 'of',
+};
+const total = projects.length;
+const nn = (n: number) => String(n).padStart(2, '0');
+---
+<section id="work" class="work section dark" aria-labelledby="work-title" data-flow>
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="work-title" class="heading">{c.title}</h2>
+      <p class="lead">{c.lead}</p>
+    </div>
+  </div>
+
+  <div class="flow" role="region" aria-roledescription={pl ? 'karuzela' : 'carousel'} aria-label={c.title}>
+    <div class="halo" aria-hidden="true" data-halo></div>
+
+    <!-- Without JS this is a plain two-column list; the script turns it into the coverflow. -->
+    <ul class="grid" role="list" data-stage aria-label={ui.carousel}>
+      {projects.map((p, i) => {
+        const item = c.items[p.slug];
+        return (
+          <li class="project" data-slide data-hue={p.hue} aria-roledescription={pl ? 'slajd' : 'slide'} aria-label={`${ui.slide} ${i + 1} ${ui.of} ${total}: ${item.title}`}>
+            <div class="frame">
+              <div class="chrome" aria-hidden="true">
+                <span class="dots"><i></i><i></i><i></i></span>
+                <span class="host">{p.host}</span>
+              </div>
+              <div class="screen">
+                <video
+                  muted playsinline preload="none" width="1120" height="700"
+                  poster={`/work/${p.slug}.webp`} aria-label={`${c.videoLabel}: ${item.title}`} data-video
+                >
+                  <source src={`/work/${p.slug}.mp4`} type="video/mp4" />
+                </video>
+              </div>
+              <span class="shade" aria-hidden="true"></span>
+            </div>
+            <div class="meta" data-meta>
+              <p class:list={['status', p.status]}>{c.status[p.status]} · 2026</p>
+              <h3 class="subhead">{item.title}</h3>
+              <p class="desc">{item.desc}</p>
+              <ul class="tags" role="list">{item.tags.map((tag) => <li>{tag}</li>)}</ul>
+              <div class="actions">
+                {p.embeddable && (
+                  <button class="button" type="button" data-live={p.url} data-title={item.title} data-host={p.host}>
+                    {c.live}<Icon name="launch" />
+                  </button>
+                )}
+                {p.status !== 'wip' && (
+                  <a class:list={['button', { ghost: p.embeddable }]} href={p.url} target="_blank" rel="noopener">
+                    {c.open}<span class="visually-hidden"> {c.newTab}</span>{!p.embeddable && <Icon name="launch" />}
+                  </a>
+                )}
+              </div>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+
+    <div class="controls" data-controls hidden>
+      <button class="ctrl" type="button" data-prev aria-label={ui.prev}><Icon name="arrow" class="icon flip" /></button>
+      <p class="count" aria-hidden="true"><span data-count>01</span> / {nn(total)}</p>
+      <button class="ctrl" type="button" data-next aria-label={ui.next}><Icon name="arrow" /></button>
+      <button class="ctrl toggle" type="button" data-toggle data-pause={ui.pause} data-play={ui.play} aria-label={ui.pause}>
+        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg>
+        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" /></svg>
+      </button>
+    </div>
+    <div class="metas" data-metas aria-live="off"></div>
+  </div>
+
+  <dialog class="live dark" aria-labelledby="live-title" data-live-dialog>
+    <div class="live-bar">
+      <div class="live-info">
+        <p class="minor muted">{c.previewTitle}</p>
+        <h2 id="live-title" class="live-title" data-live-title></h2>
+      </div>
+      <div class="seg" role="group" aria-label={pl ? 'Rozmiar podglądu' : 'Preview size'}>
+        <button type="button" aria-pressed="true" data-size="desktop"><Icon name="website" />{desktop}</button>
+        <button type="button" aria-pressed="false" data-size="mobile"><Icon name="app" />{mobile}</button>
+      </div>
+      <div class="live-actions">
+        <a class="button ghost" href="#" target="_blank" rel="noopener" data-live-open>{c.open}<span class="visually-hidden"> {c.newTab}</span><Icon name="launch" /></a>
+        <button class="close" type="button" data-live-close aria-label={c.closePreview}><Icon name="close" /></button>
+      </div>
+    </div>
+    <div class="live-stage">
+      <div class="device" data-device>
+        <p class="loading" data-live-loading>{c.loading}</p>
+        <iframe title={c.previewTitle} data-live-frame loading="lazy"
+          sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+          referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
+    </div>
+    <p class="note">{c.previewNote}</p>
+  </dialog>
+</section>
+
+<style>
+  /* ---------- Base: a plain list (no JS) ---------- */
+  .work { overflow-x: clip; }
+  .flow { position: relative; max-width: calc(var(--max) + 2 * var(--margin)); margin-inline: auto; padding-inline: var(--margin); }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 72px var(--gutter); }
+  .project { display: grid; gap: 28px; align-content: start; }
+  .halo, .shade { display: none; }
+
+  .frame {
+    position: relative; border-radius: 14px; overflow: hidden; background: #021a22;
+    box-shadow: 0 0 0 1px rgb(199 220 217 / 0.14), 0 40px 80px -40px rgb(0 0 0 / 0.7);
+  }
+  .chrome { display: flex; align-items: center; gap: 16px; height: 36px; padding: 0 14px; background: #0a3341; }
+  .dots { display: flex; gap: 6px; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; background: rgb(199 220 217 / 0.25); }
+  .host {
+    flex: 1; max-width: 320px; margin-inline: auto; padding: 4px 12px; border-radius: 6px; text-align: center;
+    background: rgb(7 45 59 / 0.9); font: 400 0.75rem/1.4 var(--mono); color: var(--line);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .screen { position: relative; aspect-ratio: 16 / 10; }
+  .screen video { width: 100%; height: 100%; object-fit: cover; }
+
+  .meta { display: grid; gap: 12px; justify-items: start; }
+  .status { font: 400 0.75rem/1.3 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--foam); }
+  .status.demo, .status.wip { color: var(--line); }
+  .desc { color: var(--muted); font-size: 1.0625rem; max-width: 36em; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tags li { font-size: 0.8125rem; padding: 4px 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--border); color: var(--muted); }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+  .actions:empty { display: none; }
+
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; gap: 64px; } }
+
+  /* ---------- Coverflow (set by the script) ---------- */
+  .on .flow { --cw: clamp(300px, min(46vw, 82svh), 680px); max-width: none; padding-inline: 0; margin-top: 16px; }
+  .on .grid {
+    display: block; position: relative; height: calc(var(--cw) * 0.625 + 36px + 112px);
+    perspective: 1600px; perspective-origin: 50% 40%;
+    touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab;
+    border-radius: 20px; outline-offset: -4px;
+  }
+  .on .grid.dragging { cursor: grabbing; }
+  .on .project {
+    position: absolute; left: 50%; top: 56px; width: var(--cw); margin-left: calc(var(--cw) / -2);
+    display: block; will-change: transform, opacity;
+  }
+  .on .project .meta { display: none; }
+  .on .frame { box-shadow: 0 0 0 1px rgb(199 220 217 / 0.14), 0 50px 90px -40px rgb(0 0 0 / 0.85); }
+  .on .frame video { pointer-events: none; }
+  .on .shade { display: block; position: absolute; inset: 0; background: #02161d; opacity: 0; pointer-events: none; }
+
+  /* The halo sits behind the centre card and takes the colour of the project on it. */
+  .on .halo {
+    display: block; position: absolute; left: 50%; top: calc(56px + var(--cw) * 0.33);
+    width: calc(var(--cw) * 1.5); height: calc(var(--cw) * 0.95); transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, currentColor, transparent);
+    opacity: 0.5; pointer-events: none; color: var(--teal);
+    transition: color 700ms var(--ease-out);
+  }
+
+  .controls { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 8px; }
+  .controls[hidden] { display: none; }
+  .ctrl {
+    width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%;
+    background: transparent; color: var(--text); cursor: pointer; box-shadow: inset 0 0 0 1px var(--border);
+    transition: background-color var(--feedback) ease, transform var(--feedback) var(--ease-out);
+  }
+  .ctrl:active { transform: scale(0.94); }
+  .ctrl :global(svg) { width: 18px; height: 18px; }
+  .ctrl :global(.flip) { transform: scaleX(-1); }
+  .toggle { margin-left: 8px; }
+  .toggle svg { fill: currentColor; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+  .toggle .i-pause { fill: none; }
+  .toggle .i-play, .toggle.paused .i-pause { display: none; }
+  .toggle.paused .i-play { display: block; }
+  @media (hover: hover) and (pointer: fine) { .ctrl:hover { background: rgb(240 255 252 / 0.08); } }
+  .count { min-width: 72px; text-align: center; font: 400 0.875rem/1 var(--mono); font-variant-numeric: tabular-nums; color: var(--muted); }
+  .count span { color: var(--text); }
+
+  .metas { display: grid; justify-items: center; margin: 32px auto 0; max-width: 40em; padding-inline: var(--margin); }
+  .metas .meta { grid-area: 1 / 1; justify-items: center; text-align: center; }
+  .metas .meta[hidden] { display: none; }
+  .metas .tags, .metas .actions { justify-content: center; }
+  .metas .meta:not([hidden]) { animation: rise var(--enter) var(--ease-out); }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+
+  @media (max-width: 700px) {
+    .on .flow { --cw: 82vw; }
+    .on .grid { height: calc(var(--cw) * 0.625 + 36px + 72px); }
+    .on .project { top: 36px; }
+    .on .halo { top: calc(36px + var(--cw) * 0.33); }
+    .metas { margin-top: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .on .halo { transition: none; }
+    .metas .meta:not([hidden]) { animation: none; }
+  }
+
+  /* ---------- live preview dialog ---------- */
+  .live {
+    width: min(1400px, calc(100vw - 32px)); height: min(920px, calc(100dvh - 32px)); max-width: none; max-height: none;
+    margin: auto; padding: 0; border: 0; border-radius: 18px; overflow: hidden;
+    background: var(--ink); color: var(--text);
+    display: none; flex-direction: column;
+    box-shadow: 0 0 0 1px rgb(199 220 217 / 0.16), 0 60px 120px -20px rgb(0 0 0 / 0.6);
+    opacity: 0; transform: scale(0.97);
+    transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out), overlay 240ms allow-discrete, display 240ms allow-discrete;
+  }
+  .live[open] { display: flex; opacity: 1; transform: none; }
+  @starting-style { .live[open] { opacity: 0; transform: scale(0.97); } }
+  .live::backdrop { background: rgb(2 22 29 / 0.7); backdrop-filter: blur(6px); }
+
+  .live-bar { display: flex; align-items: center; gap: 16px; padding: 14px 16px 14px 24px; border-bottom: 1px solid var(--border); }
+  .live-info { flex: 1; min-width: 0; }
+  .live-title { font: 500 1.125rem/1.3 var(--sans); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .seg { display: inline-flex; padding: 4px; border-radius: 10px; background: var(--ink-2); }
+  .seg button {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 7px;
+    background: transparent; color: var(--muted); font-size: 0.875rem; font-weight: 500; cursor: pointer;
+    transition: background-color var(--feedback) ease, color var(--feedback) ease;
+  }
+  .seg button :global(svg) { width: 18px; height: 18px; }
+  .seg button[aria-pressed='true'] { background: var(--ink); color: var(--text); box-shadow: 0 0 0 1px var(--border); }
+  .live-actions { display: flex; align-items: center; gap: 8px; }
+  .live-actions .button { min-height: 44px; padding: 8px 14px; font-size: 0.9375rem; }
+  .close { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--text); cursor: pointer; }
+  @media (hover: hover) and (pointer: fine) {
+    .close:hover, .seg button:hover { background: rgb(240 255 252 / 0.08); color: var(--text); }
+  }
+  .live-stage { flex: 1; min-height: 0; display: grid; place-items: center; padding: 16px; background: #04222d; }
+  .device {
+    position: relative; width: 100%; height: 100%; border-radius: 10px; overflow: hidden; background: var(--white);
+    transition: width 320ms var(--ease-in-out);
+  }
+  .device.mobile { width: min(100%, 390px); border-radius: 28px; box-shadow: 0 0 0 8px #0a3341; }
+  .device iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--white); }
+  .loading { position: absolute; inset: 0; z-index: 1; background: var(--white); display: grid; place-items: center; color: var(--slate); font: 400 0.8125rem/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
+  .loading[hidden] { display: none; }
+  .note { padding: 10px 24px 14px; font-size: 0.8125rem; color: var(--muted); }
+
+  @media (max-width: 700px) {
+    .seg { display: none; }
+    .live { width: 100vw; height: 100dvh; border-radius: 0; }
+    .live-bar { padding: 10px 8px 10px 16px; }
+    .live-actions .button { padding: 8px 10px; }
+    .live-stage { padding: 0; }
+    .device { border-radius: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .live { transform: none; }
+    .device { transition: none; }
+  }
+</style>
+
+<script>
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const section = document.querySelector<HTMLElement>('[data-flow]')!;
+  const stage = section.querySelector<HTMLElement>('[data-stage]')!;
+  const slides = [...stage.querySelectorAll<HTMLElement>('[data-slide]')];
+  const videos = slides.map((s) => s.querySelector<HTMLVideoElement>('[data-video]')!);
+  const shades = slides.map((s) => s.querySelector<HTMLElement>('.shade')!);
+  const halo = section.querySelector<HTMLElement>('[data-halo]')!;
+  const controls = section.querySelector<HTMLElement>('[data-controls]')!;
+  const metasBox = section.querySelector<HTMLElement>('[data-metas]')!;
+  const countEl = section.querySelector<HTMLElement>('[data-count]')!;
+  const toggle = section.querySelector<HTMLButtonElement>('[data-toggle]')!;
+  const dialog = document.querySelector<HTMLDialogElement>('[data-live-dialog]')!;
+  const N = slides.length;
+
+  // ---------- coverflow ----------
+  section.classList.add('on');
+  controls.hidden = false;
+  stage.tabIndex = 0;
+  const metas = slides.map((s) => { const m = s.querySelector<HTMLElement>('[data-meta]')!; metasBox.append(m); return m; });
+
+  let pos = 0;        // rendered position (fractional while moving)
+  let target = 0;     // where the fan is heading (unbounded; wraps visually)
+  let active = -1;
+  let playing = !reduced; // slideshow on/off (also the WCAG pause control)
+  let inView = false, hovering = false, focused = false, raf = 0, last = 0;
+
+  const mod = (n: number) => ((n % N) + N) % N;
+  const wrap = (d: number) => mod(d + N / 2) - N / 2; // distance in [-N/2, N/2)
+
+  function layout() {
+    const cw = slides[0].offsetWidth;
+    slides.forEach((s, i) => {
+      const d = wrap(i - pos);
+      const a = Math.abs(d), sg = Math.sign(d), k = Math.min(a, 1);
+      // Side cards turn their outer edge away and tuck in behind each other.
+      const x = sg * (a <= 1 ? a * cw * 0.5 : cw * 0.5 + (a - 1) * cw * 0.16);
+      const ry = sg * k * 50;
+      const z = -(k * 220 + Math.max(0, Math.min(a, 3.5) - 1) * 110);
+      const lift = -(1 - k) * 14;
+      const sc = 1 + (1 - k) * 0.04;
+      s.style.transform = `translate3d(${x.toFixed(1)}px, ${lift.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+      s.style.opacity = String(Math.max(0, Math.min(1, 3.4 - a)).toFixed(3));
+      s.style.zIndex = String(100 - Math.round(a * 10));
+      shades[i].style.opacity = (Math.min(a * 0.32, 0.7)).toFixed(3);
+    });
+  }
+
+  function tick(now: number) {
+    const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+    last = now;
+    pos += (target - pos) * (1 - Math.exp(-dt * 9));
+    if (Math.abs(target - pos) < 0.0005) pos = target;
+    layout();
+    raf = pos === target || dragging ? 0 : requestAnimationFrame(tick);
+  }
+  const animate = () => {
+    if (reduced) { pos = target; layout(); return; }
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+  };
+
+  function setActive(i: number, announce = false) {
+    i = mod(i);
+    if (i === active) return;
+    active = i;
+    countEl.textContent = String(i + 1).padStart(2, '0');
+    halo.style.color = slides[i].dataset.hue!;
+    metasBox.setAttribute('aria-live', announce ? 'polite' : 'off');
+    metas.forEach((m, j) => (m.hidden = j !== i));
+    slides.forEach((s, j) => {
+      const isActive = j === i;
+      s.inert = !isActive;
+      s.setAttribute('aria-hidden', String(!isActive));
+      if (!isActive) { videos[j].pause(); }
+    });
+    syncVideo();
+  }
+
+  function go(to: number, announce = true) {
+    target = to;
+    setActive(Math.round(to), announce);
+    animate();
+  }
+  const step = (n: number) => go(Math.round(target) + n);
+
+  // ---------- slideshow: the centre recording plays once, then the fan moves on ----------
+  const holding = () => hovering || focused || dialog.open;
+  function syncVideo() {
+    const v = videos[active];
+    if (!v) return;
+    v.loop = !playing || holding();
+    if (playing && inView && !dialog.open) { if (v.paused) v.play().catch(() => {}); }
+    else if (!v.paused) v.pause();
+    toggle.classList.toggle('paused', !playing);
+    toggle.setAttribute('aria-label', playing ? toggle.dataset.pause! : toggle.dataset.play!);
+  }
+  videos.forEach((v, i) => v.addEventListener('ended', () => { if (i === active && playing && !holding()) step(1); }));
+  // A recording that fails to load must not stall the slideshow.
+  videos.forEach((v, i) => v.addEventListener('error', () => { if (i === active && playing) setTimeout(() => !holding() && step(1), 6000); }, true));
+
+  toggle.addEventListener('click', () => { playing = !playing; syncVideo(); });
+  section.querySelector('[data-prev]')!.addEventListener('click', () => step(-1));
+  section.querySelector('[data-next]')!.addEventListener('click', () => step(1));
+
+  // Hovering or focusing the stage holds the current project (its recording keeps looping).
+  stage.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hovering = true; syncVideo(); } });
+  stage.addEventListener('pointerleave', () => { hovering = false; syncVideo(); });
+  // Only keyboard focus holds the slideshow; a mouse click on the arrows should not stop it.
+  section.addEventListener('focusin', (e) => { focused = (e.target as Element).matches(':focus-visible'); syncVideo(); });
+  section.addEventListener('focusout', (e) => { if (!section.contains(e.relatedTarget as Node)) { focused = false; syncVideo(); } });
+
+  stage.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+  });
+
+  // ---------- drag / swipe ----------
+  let dragging = false, moved = false, startX = 0, startT = 0, lastX = 0, lastT = 0, vel = 0;
+  stage.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    dragging = true; moved = false;
+    startX = lastX = e.clientX; startT = target; lastT = performance.now(); vel = 0;
+    stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    if (Math.abs(dx) > 6) { moved = true; stage.classList.add('dragging'); }
+    if (!moved) return;
+    const now = performance.now();
+    vel = (e.clientX - lastX) / Math.max(1, now - lastT); // px per ms
+    lastX = e.clientX; lastT = now;
+    target = startT - dx / (slides[0].offsetWidth * 0.56);
+    pos = target; layout();
+    setActive(Math.round(target), true);
+  });
+  const endDrag = () => {
+    if (!dragging) return;
+    dragging = false; stage.classList.remove('dragging');
+    if (!moved) return;
+    // A quick flick carries the fan on by one extra card.
+    const fling = Math.max(-1, Math.min(1, -vel * 1.5));
+    go(Math.round(target + fling));
+  };
+  stage.addEventListener('pointerup', endDrag);
+  stage.addEventListener('pointercancel', endDrag);
+  // A tap on a side card brings it to the centre. Side cards are `inert`, so hit-test from the stage.
+  stage.addEventListener('click', (e) => {
+    if (moved) return;
+    const hit = slides.find((s) => { const r = s.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom && s.inert; });
+    if (!hit) return;
+    const d = wrap(slides.indexOf(hit) - target);
+    go(Math.round(target + d));
+  });
+
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; syncVideo(); }, { threshold: 0.4 }).observe(stage);
+  addEventListener('resize', () => layout());
+
+  setActive(0);
+  layout();
+
+  // ---------- live preview dialog ----------
+  const frame = dialog.querySelector<HTMLIFrameElement>('[data-live-frame]')!;
+  const title = dialog.querySelector<HTMLElement>('[data-live-title]')!;
+  const openLink = dialog.querySelector<HTMLAnchorElement>('[data-live-open]')!;
+  const loading = dialog.querySelector<HTMLElement>('[data-live-loading]')!;
+  const device = dialog.querySelector<HTMLElement>('[data-device]')!;
+  const sizeBtns = [...dialog.querySelectorAll<HTMLButtonElement>('[data-size]')];
+
+  document.querySelectorAll<HTMLButtonElement>('[data-live]').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      title.textContent = `${btn.dataset.title} — ${btn.dataset.host}`;
+      openLink.href = btn.dataset.live!;
+      loading.hidden = false;
+      frame.src = btn.dataset.live!;
+      dialog.showModal();
+      document.documentElement.style.overflow = 'hidden';
+      syncVideo();
+    }),
+  );
+  frame.addEventListener('load', () => { if (frame.src) loading.hidden = true; });
+  // Clean up on every close path; the 'close' event alone is not reliable everywhere.
+  const cleanup = () => {
+    frame.removeAttribute('src');
+    document.documentElement.style.overflow = '';
+    syncVideo();
+  };
+  const closeLive = () => { dialog.close(); cleanup(); };
+  dialog.querySelector('[data-live-close]')!.addEventListener('click', closeLive);
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) closeLive(); });
+  dialog.addEventListener('cancel', cleanup);
+  dialog.addEventListener('close', cleanup);
+  sizeBtns.forEach((b) => b.addEventListener('click', () => {
+    sizeBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    device.classList.toggle('mobile', b.dataset.size === 'mobile');
+  }));
+</script>

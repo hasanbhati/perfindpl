@@ -1,0 +1,111 @@
+---
+import Icon from './Icon.astro';
+import { t, type Lang } from '../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = t[lang].hero;
+---
+<section class="hero dark" aria-labelledby="hero-title" data-hero>
+  <div class="poster" aria-hidden="true"></div>
+  <canvas class="scene" aria-hidden="true" data-hero-canvas></canvas>
+  <div class="shade" aria-hidden="true"></div>
+
+  <div class="wrap content">
+    <h1 id="hero-title" class="display">
+      {c.title.map((line, i) => <span class="line enter" data-i={i + 1}>{line}{' '}</span>)}
+    </h1>
+    <p class="lead enter" data-i="4">{c.lead}</p>
+    <div class="actions enter" data-i="5">
+      <a class="button" href="#contact">{c.cta}<Icon name="arrow" /></a>
+      <a class="button ghost" href="#work">{c.secondary}</a>
+    </div>
+  </div>
+
+  <p class="hint" aria-hidden="true" data-hint>
+    <span class="dot"></span>
+    <span class="fine">{c.hint}</span>
+    <span class="touch">{c.hintTouch}</span>
+  </p>
+</section>
+
+<style>
+  .hero {
+    position: relative; isolation: isolate; overflow: hidden;
+    min-height: max(640px, 100svh); display: flex; align-items: center;
+    background: var(--ink); color: var(--text);
+    padding: calc(var(--header-h) + 48px) 0 120px;
+  }
+  .poster {
+    position: absolute; inset: 0; z-index: -3;
+    background: url('/img/Glass.webp') right center / cover no-repeat;
+    opacity: 0.85;
+  }
+  .scene {
+    position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%;
+    opacity: 0; transition: opacity 1200ms var(--ease-out);
+  }
+  .hero.ready .scene { opacity: 1; }
+  .shade {
+    position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      linear-gradient(90deg, rgb(7 45 59 / 0.92) 0%, rgb(7 45 59 / 0.6) 38%, rgb(7 45 59 / 0) 62%),
+      linear-gradient(0deg, rgb(7 45 59 / 0.85) 0%, rgb(7 45 59 / 0) 28%);
+  }
+  .content { display: grid; gap: 28px; pointer-events: none; }
+  .content a { pointer-events: auto; }
+  h1 { max-width: 13em; font-size: clamp(2.5rem, 5.2vw, 4.75rem); }
+  .line { display: block; }
+  .lead { max-width: min(33em, 56vw); }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+
+  .hint {
+    position: absolute; right: var(--margin); bottom: 32px; display: flex; align-items: center; gap: 10px;
+    font: 400 0.75rem/1.3 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--line);
+    opacity: 0; transition: opacity 600ms ease 1.6s;
+  }
+  .hero.ready .hint { opacity: 1; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); }
+  .touch { display: none; }
+  @media (pointer: coarse) { .fine { display: none; } .touch { display: inline; } }
+
+  /* Entrance: staggered rise, once per page load */
+  .enter { animation: rise 900ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 70ms + 80ms); }
+  [data-i='1'] { --i: 1; } [data-i='2'] { --i: 2; } [data-i='3'] { --i: 3; } [data-i='4'] { --i: 4; } [data-i='5'] { --i: 5; }
+  @keyframes rise { from { opacity: 0; transform: translateY(28px); } }
+
+  @media (max-width: 900px) {
+    .hero { align-items: flex-start; padding-top: calc(var(--header-h) + 40px); padding-bottom: 45svh; }
+    .shade { background: linear-gradient(180deg, rgb(7 45 59 / 0.94) 0%, rgb(7 45 59 / 0.75) 45%, rgb(7 45 59 / 0) 72%); }
+    .poster { background-position: 70% bottom; background-size: 180% auto; opacity: 0.7; }
+    .hint { left: var(--margin); right: auto; }
+    .lead { max-width: 33em; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .enter { animation: fade 400ms ease both; }
+    @keyframes fade { from { opacity: 0; } }
+    .hint { display: none; }
+  }
+</style>
+
+<script>
+  const hero = document.querySelector<HTMLElement>('[data-hero]')!;
+  const canvas = hero.querySelector<HTMLCanvasElement>('[data-hero-canvas]')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+
+  function supportsWebGL2() {
+    try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
+  }
+
+  // The 3D scene is an enhancement: load it after the page is usable.
+  function boot() {
+    if (saveData || !supportsWebGL2()) return;
+    import('../scripts/hero-scene')
+      .then(({ startHero }) => startHero(canvas, { reduced, coarse, onReady: () => hero.classList.add('ready') }))
+      .catch(() => { /* keep the static poster */ });
+  }
+  const idle = (cb: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(cb, { timeout: 1500 }) : setTimeout(cb, 300));
+  if (document.readyState === 'complete') idle(boot);
+  else addEventListener('load', () => idle(boot), { once: true });
+</script>

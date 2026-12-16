@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from './Hero.astro';
+import Services from './Services.astro';
+import Work from './Work.astro';
+import Process from './Process.astro';
+import Team from './Team.astro';
+import Faq from './Faq.astro';
+import Contact from './Contact.astro';
+import { t, routes, type Lang } from '../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const m = t[lang].meta;
+---
+<Base lang={lang} title={m.title} description={m.description} alternates={{ pl: routes.pl.home, en: routes.en.home }} home>
+  <Hero lang={lang} />
+  <Services lang={lang} />
+  <Work lang={lang} />
+  <Process lang={lang} />
+  <Team lang={lang} />
+  <Faq lang={lang} />
+  <Contact lang={lang} />
+</Base>

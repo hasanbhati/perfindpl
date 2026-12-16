@@ -1,0 +1,4 @@
+# Copy to .dev.vars for local dev. Never commit real keys.
+RESEND_API_KEY=re_xxxxxxxxxxxxxxxx
+CONTACT_TO=contact@perfind.pl
+CONTACT_FROM=PerFind website <website@perfind.pl>

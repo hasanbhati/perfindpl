@@ -1,0 +1,24 @@
+---
+// Plain text page shell: thank-you, 404, privacy.
+import Base from '../layouts/Base.astro';
+import { type Lang } from '../data/site';
+interface Props { lang: Lang; title: string; description: string; alternates: Record<Lang, string>; noindex?: boolean }
+const { lang, title, description, alternates, noindex } = Astro.props;
+---
+<Base lang={lang} title={`${title} — PerFind`} description={description} alternates={alternates} noindex={noindex}>
+  <section class="page dark">
+    <div class="wrap inner">
+      <h1 class="heading">{title}</h1>
+      <div class="body"><slot /></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .page { min-height: 80svh; padding: calc(var(--header-h) + clamp(64px, 10vw, 128px)) 0 96px; background: var(--canvas); color: var(--text); }
+  .inner { display: grid; gap: 24px; max-width: calc(52rem + 2 * var(--margin)); margin-inline: 0; }
+  .body { display: grid; gap: 18px; color: var(--muted); }
+  .body :global(h2) { margin-top: 24px; color: var(--text); font: 500 1.5rem/1.25 var(--sans); letter-spacing: -0.03em; }
+  .body :global(ul) { display: grid; gap: 6px; padding-left: 1.2em; }
+  .body :global(.actions) { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+  @media (min-width: 1100px) { .inner { margin-inline: auto; } }
+</style>

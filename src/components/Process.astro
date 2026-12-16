@@ -1,0 +1,70 @@
+---
+import { t, type Lang } from '../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = t[lang].process;
+const terms = t[lang].terms;
+---
+<section id="process" class="section" aria-labelledby="process-title">
+  <div class="wrap layout">
+    <div class="head">
+      <div class="sticky">
+        <h2 id="process-title" class="heading">{c.title}</h2>
+        <p class="lead">{c.lead}</p>
+      </div>
+    </div>
+
+    <div class="steps">
+      <span class="rail" aria-hidden="true"></span>
+      <ol role="list">
+      {c.steps.map((s, i) => (
+        <li class="step">
+          <span class="num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <div>
+            <h3 class="subhead">{s.name}</h3>
+            <p class="muted">{s.desc}</p>
+          </div>
+        </li>
+      ))}
+      </ol>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="terms">
+      <h3 class="minor">{terms.label}</h3>
+      <ul role="list">
+        {terms.items.map((it) => (
+          <li><p class="t">{it.title}</p><p class="muted">{it.desc}</p></li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .layout { display: grid; grid-template-columns: 5fr 7fr; gap: var(--gutter); }
+  .sticky { position: sticky; top: calc(var(--header-h) + 48px); display: grid; gap: 16px; padding-right: 32px; }
+  .steps { position: relative; }
+  .steps ol { padding: 0; }
+  .rail { position: absolute; left: 23px; top: 24px; bottom: 24px; width: 2px; background: var(--line); border-radius: 2px; }
+  .step { position: relative; display: grid; grid-template-columns: 48px 1fr; gap: 24px; padding: 20px 0 28px; }
+  .num {
+    position: relative; z-index: 1; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+    background: var(--white); box-shadow: inset 0 0 0 2px var(--line); color: var(--teal); font: 400 0.875rem/1 var(--mono);
+  }
+  .step h3 { margin: 8px 0 6px; }
+  .step p { font-size: 1.0625rem; max-width: 34em; }
+
+  .terms { margin-top: 96px; padding-top: 32px; border-top: 1px solid var(--line); }
+  .terms ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gutter); margin-top: 24px; }
+  .t { font: 500 1.5rem/1.2 var(--sans); letter-spacing: -0.03em; margin-bottom: 8px; }
+  .terms .muted { font-size: 1rem; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; gap: 40px; }
+    .sticky { position: static; padding: 0; }
+    .terms ul { grid-template-columns: 1fr; }
+  }
+</style>

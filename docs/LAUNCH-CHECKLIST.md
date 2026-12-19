@@ -19,16 +19,15 @@ Site and domain: www.perfind.pl · Version: ______ · Release owner: Hasan Bhati
 - [ ] Replace items in `docs/PLACEHOLDERS.md` (at minimum #1, the company legal details).
 - [ ] Read through all copy and prices in `src/data/site.ts`.
 - [ ] Resend domain verified; `RESEND_API_KEY` secret set; **send a real test enquiry and reply to it** from Gmail.
-- [ ] Cloudflare rate-limit rule on `/api/contact/` active.
+- [ ] Confirm rate limiting for POST requests to `/api/contact/` on the live host.
 - [ ] Test on a real iPhone (Safari) and Android phone (Chrome): hero, video playback, menu, form with the keyboard open.
 - [ ] Test with NVDA (Windows) or VoiceOver: headings, form errors, success message.
 
 ## On the live domain
 - [ ] `http://perfind.pl`, `https://perfind.pl` and `http://www.perfind.pl` all 301 to `https://www.perfind.pl/`.
 - [ ] `curl.exe -sI https://www.perfind.pl/` shows the security headers.
-- [ ] Email to contact@perfind.pl still arrives (Google MX intact after the DNS move).
+- [ ] Email to contact@perfind.pl still arrives (Google MX intact).
 - [ ] Search Console: Domain property verified, sitemap submitted, both home pages inspected.
-- [ ] Cloudflare Web Analytics receiving data.
-- [ ] First 24 h: check enquiries arrived and look at errors in Worker → Logs. First week: Search Console coverage.
+- [ ] Check enquiries and Hostinger runtime logs in the first 24 hours. Review Search Console coverage in the first week.
 
 Decision: ☐ Release ☐ Hold · Approver: ______ · Exceptions: ______

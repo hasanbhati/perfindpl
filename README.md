@@ -1,11 +1,14 @@
 # perfind.pl
 
-PerFind's agency website. Astro 7 (static pages + one Cloudflare Worker route for the contact form), Three.js hero, Polish (`/`) and English (`/en/`).
+PerFind's agency website uses Astro 7, a Three.js hero and a Node.js contact form. The Polish (`/`) and English (`/en/`) pages are prerendered.
+
+Use Node.js 22.23.4 or newer. See the [Hostinger deployment guide](docs/DEPLOYMENT.md) for the application settings.
 
 ```
 npm install
 npm run dev            # http://localhost:4321
-npm run build          # production build into .cloudflare/output
+npm run build          # dist/client and dist/server
+npm start              # serve the production build on PORT (default 4321)
 ```
 
 | Where | What |
@@ -19,5 +22,5 @@ npm run build          # production build into .cloudflare/output
 | `scripts/` | Demo recorder, live-preview smoke test, accessibility/weight audit |
 | `docs/` | Deployment, live-preview setup for the demo sites, placeholders, launch checklist |
 
-Secrets: copy `.dev.vars.example` to `.dev.vars` for local form testing. Never commit it.
+For local form testing with `npm run dev`, copy `.env.example` to `.env`. Never commit the key.
 Brand source: `PerFind_Rise_Brand_Kit/` (guidelines in `01-Guide`). Fonts: Geist (SIL OFL, `public/fonts/OFL.txt`).

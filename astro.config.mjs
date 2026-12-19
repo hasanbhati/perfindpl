@@ -1,10 +1,9 @@
 // @ts-check
 import { defineConfig, envField } from 'astro/config';
-import cloudflare from '@astrojs/cloudflare';
+import node from '@astrojs/node';
 import sitemap from '@astrojs/sitemap';
 
 const DEMO_ORIGINS = [
-  
   'https://perfind.in',
   'https://washing-service-production.up.railway.app',
   'https://yaga-studio-production.up.railway.app',
@@ -16,8 +15,9 @@ const DEMO_ORIGINS = [
 export default defineConfig({
   site: 'https://www.perfind.pl',
   trailingSlash: 'always',
-  output: 'static',
-  adapter: cloudflare({ imageService: 'passthrough' }),
+  output: 'server',
+  adapter: node({ mode: 'standalone', bodySizeLimit: 64 * 1024 }),
+  session: false,
   i18n: {
     locales: ['pl', 'en'],
     defaultLocale: 'pl',
@@ -37,6 +37,11 @@ export default defineConfig({
     },
   },
   security: {
+    // Hostinger terminates HTTPS before forwarding requests to Node.
+    allowedDomains: [
+      { hostname: 'www.perfind.pl', protocol: 'https' },
+      { hostname: 'perfind.pl', protocol: 'https' },
+    ],
     csp: {
       directives: [
         "default-src 'self'",

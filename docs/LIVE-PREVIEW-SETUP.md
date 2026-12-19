@@ -123,7 +123,7 @@ add_header Content-Security-Policy "frame-ancestors 'self' https://www.perfind.p
 It takes about **15–20 minutes per demo**, plus up to an hour for DNS and the certificate to propagate. No code changes are needed in the demos.
 
 1. Railway → the demo service → **Settings → Networking → Custom Domain** → enter e.g. `laundry.demo.perfind.pl`. Railway shows a **CNAME** target.
-2. In the DNS for perfind.pl (Cloudflare, once moved; see DEPLOYMENT.md), add a `CNAME` record from `laundry.demo` to that target. Set it to **DNS only** (grey cloud) unless Railway says otherwise.
+2. In the DNS for perfind.pl, add a `CNAME` record from `laundry.demo` to that target. If using a DNS proxy, set it to **DNS only** unless Railway says otherwise.
 3. Wait until Railway shows the domain as active (it issues HTTPS automatically).
 4. Update `url`/`host` in `src/data/site.ts`, add the new origin to `DEMO_ORIGINS` in `astro.config.mjs`, run `npm run record -- home-services`, and deploy.
 

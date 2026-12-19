@@ -1,4 +1,6 @@
 ---
+export const prerender = true;
+
 import SimplePage from '../../components/SimplePage.astro';
 import { routes, contact } from '../../data/site';
 // PLACEHOLDER: company legal details (see docs/PLACEHOLDERS.md)
@@ -19,7 +21,7 @@ const controller = '[Full company name], [address], NIP [number]';
 
   <h2>Who receives your data</h2>
   <ul>
-    <li>Cloudflare — website hosting and form handling.</li>
+    <li>Hostinger — website hosting and form handling.</li>
     <li>Resend — delivering form messages to our inbox.</li>
     <li>Google (Google Workspace) — our email.</li>
   </ul>
@@ -32,6 +34,6 @@ const controller = '[Full company name], [address], NIP [number]';
   <p>You have the right to access, correct, delete, restrict, port and object to the processing of your data. Email <a href={`mailto:${contact.email}`}>{contact.email}</a>. You can also complain to the Polish supervisory authority (Prezes UODO, uodo.gov.pl).</p>
 
   <h2>Cookies and statistics</h2>
-  <p>This website uses no cookies and stores nothing on your device. We measure visits with a cookie-free tool (Cloudflare Web Analytics) that doesn’t identify individuals.</p>
+  <p>This website uses no cookies and stores nothing on your device.</p>
   <p>Project recordings are hosted on our own server. When you click “Try it live”, an external website loads in a frame — from then on its own privacy and cookie rules apply.</p>
 </SimplePage>

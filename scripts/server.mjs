@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 // Use Astro's standalone handler for both the prerendered files and the form.
 // Node does not apply the response headers from Cloudflare's _headers file.
 process.env.ASTRO_NODE_AUTOSTART = 'disabled';
-const { handler } = await import('./dist/server/entry.mjs');
+const { handler } = await import('./server/entry.mjs');
 
 const server = createServer((req, res) => {
   res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');

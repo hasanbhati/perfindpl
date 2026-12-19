@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "start": "node server.mjs",
+    "start": "node dist/server.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "record": "node scripts/record-demos.mjs"

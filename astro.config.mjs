@@ -1,4 +1,5 @@
 // @ts-check
+import { copyFile } from 'node:fs/promises';
 import { defineConfig, envField } from 'astro/config';
 import node from '@astrojs/node';
 import sitemap from '@astrojs/sitemap';
@@ -24,6 +25,13 @@ export default defineConfig({
     routing: { prefixDefaultLocale: false },
   },
   integrations: [
+    {
+      name: 'hostinger',
+      hooks: {
+        // The entry file must be in the build output alongside client/ and server/.
+        'astro:build:done': () => copyFile('scripts/server.mjs', 'dist/server.mjs'),
+      },
+    },
     sitemap({
       filter: (page) => !/\/(dziekujemy|thank-you)\//.test(page),
       i18n: { defaultLocale: 'pl', locales: { pl: 'pl', en: 'en' } },

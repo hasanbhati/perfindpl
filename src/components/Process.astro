@@ -5,20 +5,27 @@ const { lang } = Astro.props;
 const c = t[lang].process;
 const terms = t[lang].terms;
 ---
-<section id="process" class="section" aria-labelledby="process-title">
+<section id="process" class="section" aria-labelledby="process-title" data-band>
   <div class="wrap layout">
     <div class="head">
       <div class="sticky">
-        <h2 id="process-title" class="heading">{c.title}</h2>
-        <p class="lead">{c.lead}</p>
+        <div class="intro glass slab">
+          <h2 id="process-title" class="heading">{c.title}</h2>
+          <p class="lead">{c.lead}</p>
+        </div>
+        <!-- A website that builds itself, one stage per step (src/scripts/process-scene.ts). Decorative. -->
+        <div class="stage" aria-hidden="true" data-stage hidden>
+          <canvas data-process-canvas></canvas>
+        </div>
       </div>
     </div>
 
-    <div class="steps">
+    <div class="steps glass slab" data-steps>
       <span class="rail" aria-hidden="true"></span>
+      <span class="rail fill" aria-hidden="true" data-rail-fill></span>
       <ol role="list">
       {c.steps.map((s, i) => (
-        <li class="step">
+        <li class="step" data-step>
           <span class="num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
           <div>
             <h3 class="subhead">{s.name}</h3>
@@ -31,7 +38,7 @@ const terms = t[lang].terms;
   </div>
 
   <div class="wrap">
-    <div class="terms">
+    <div class="terms glass slab">
       <h3 class="minor">{terms.label}</h3>
       <ul role="list">
         {terms.items.map((it) => (
@@ -44,19 +51,44 @@ const terms = t[lang].terms;
 
 <style>
   .layout { display: grid; grid-template-columns: 5fr 7fr; gap: var(--gutter); }
-  .sticky { position: sticky; top: calc(var(--header-h) + 48px); display: grid; gap: 16px; padding-right: 32px; }
+  .sticky {
+    position: sticky; top: calc(var(--header-h) + 32px);
+    display: flex; flex-direction: column; gap: 8px;
+    height: calc(100svh - var(--header-h) - 64px); max-height: 880px;
+  }
+  .intro { display: grid; gap: 16px; }
+  .stage { position: relative; flex: 1; min-height: 240px; }
+  .stage[hidden] { display: none; }
+  /* The canvas is larger than its box so the ring and launch glow have room,
+     and its edges fade out so nothing ends in a hard line. */
+  .stage canvas {
+    position: absolute; left: -18%; top: -10%; width: 136%; height: 116%; pointer-events: none;
+    --fade: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(180deg, transparent, #000 12%, #000 84%, transparent);
+    -webkit-mask-image: var(--fade); mask-image: var(--fade);
+    -webkit-mask-composite: source-in; mask-composite: intersect;
+  }
   .steps { position: relative; }
+  /* While the 3D build runs, roomier steps keep the column pinned long enough for
+     about one step per scroll notch, with no empty band after the list. */
+  @media (min-width: 901px) {
+    .building .step { padding: 40px 0 52px; }
+  }
   .steps ol { padding: 0; }
-  .rail { position: absolute; left: 23px; top: 24px; bottom: 24px; width: 2px; background: var(--line); border-radius: 2px; }
+  .rail { position: absolute; left: calc(clamp(20px, 3vw, 36px) + 23px); top: calc(clamp(20px, 3vw, 36px) + 24px); bottom: calc(clamp(20px, 3vw, 36px) + 24px); width: 2px; background: var(--line); border-radius: 2px; }
+  /* Progress: fills down the rail as you read (scaleY set by the script). */
+  .rail.fill { background: var(--teal); transform-origin: top; transform: scaleY(0); }
   .step { position: relative; display: grid; grid-template-columns: 48px 1fr; gap: 24px; padding: 20px 0 28px; }
   .num {
     position: relative; z-index: 1; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
     background: var(--white); box-shadow: inset 0 0 0 2px var(--line); color: var(--teal); font: 400 0.875rem/1 var(--mono);
   }
+  .num { transition: background-color 240ms ease, color 240ms ease, box-shadow 240ms ease; }
+  .step.done .num { box-shadow: inset 0 0 0 2px var(--teal); }
+  .step.active .num { background: var(--teal); color: var(--white); box-shadow: inset 0 0 0 2px var(--teal); }
   .step h3 { margin: 8px 0 6px; }
   .step p { font-size: 1.0625rem; max-width: 34em; }
 
-  .terms { margin-top: 96px; padding-top: 32px; border-top: 1px solid var(--line); }
+  .terms { margin-top: 72px; }
   .terms ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gutter); margin-top: 24px; }
   .t { font: 500 1.5rem/1.2 var(--sans); letter-spacing: -0.03em; margin-bottom: 8px; }
   .terms .muted { font-size: 1rem; }
@@ -64,7 +96,92 @@ const terms = t[lang].terms;
 
   @media (max-width: 900px) {
     .layout { grid-template-columns: 1fr; gap: 40px; }
-    .sticky { position: static; padding: 0; }
+    .sticky { position: static; height: auto; max-height: none; }
+    .stage { flex: none; height: min(78vw, 360px); }
+    .stage canvas { left: -6%; width: 112%; }
+    /* Phones: the stage pins under the header while the steps scroll beneath it, so the
+       build stays in view. The wrappers step aside so the stage and the list share one
+       containing block. A soft canvas-coloured band keeps the steps from showing through. */
+    .building .head, .building .sticky { display: contents; }
+    .building .intro { margin-bottom: 0; }
+    .building .stage {
+      position: sticky; top: var(--header-h); z-index: 2; height: min(56vw, 240px);
+      margin-inline: calc(-1 * var(--wrap-pad, 20px));
+      background: linear-gradient(180deg, var(--canvas) 90%, transparent);
+    }
+    .building .stage canvas { left: 0; width: 100%; top: 0; height: 100%; }
     .terms ul { grid-template-columns: 1fr; }
   }
 </style>
+
+<script>
+  const section = document.querySelector<HTMLElement>('#process')!;
+  const stage = section.querySelector<HTMLElement>('[data-stage]')!;
+  const canvas = stage.querySelector<HTMLCanvasElement>('[data-process-canvas]')!;
+  const steps = [...section.querySelectorAll<HTMLElement>('[data-step]')];
+  const fill = section.querySelector<HTMLElement>('[data-rail-fill]')!;
+  const last = steps.length - 1;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const narrow = matchMedia('(max-width: 900px)');
+  const head = section.querySelector<HTMLElement>('.head')!;
+  const sticky = section.querySelector<HTMLElement>('.sticky')!;
+
+  // Wide screens: progress runs only while the left column is pinned, from 0 when it
+  // pins (Discovery) to the last step as it releases, so the build never starts early
+  // or finishes off screen. Phones: the step on a reading line 45% down the screen.
+  function progress() {
+    if (!narrow.matches) {
+      const top = parseFloat(getComputedStyle(sticky).top) || 0;
+      const h = head.getBoundingClientRect();
+      const range = h.height - sticky.offsetHeight;
+      if (range > 0) return Math.min(1, Math.max(0, (top - h.top) / range)) * last;
+    }
+    // Phones: the reading line sits a little below the pinned stage.
+    const stageBottom = narrow.matches && section.classList.contains('building') ? stage.getBoundingClientRect().bottom : 0;
+    const focus = Math.max(innerHeight * 0.45, stageBottom + 120);
+    const c = steps.map((el) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; });
+    if (focus <= c[0]) return 0;
+    for (let i = 0; i < last; i++) if (focus < c[i + 1]) return i + (focus - c[i]) / (c[i + 1] - c[i]);
+    return last;
+  }
+
+  let scene: { setTarget: (p: number) => void } | null = null;
+  let active = -1, queued = false, near = false;
+  function update() {
+    queued = false;
+    const p = progress();
+    fill.style.transform = `scaleY(${(p / last).toFixed(4)})`;
+    const a = Math.round(p);
+    if (a !== active) {
+      active = a;
+      steps.forEach((el, i) => { el.classList.toggle('active', i === a); el.classList.toggle('done', i < a); });
+    }
+    scene?.setTarget(p);
+  }
+  const queue = () => { if (near && !queued) { queued = true; requestAnimationFrame(update); } };
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  const webgl2 = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
+  let booted = false;
+  new IntersectionObserver(([e]) => {
+    near = e.isIntersecting;
+    if (near) queue();
+    if (near && !booted) {
+      booted = true;
+      if (saveData || !webgl2()) return;
+      stage.hidden = false;
+      if (!reduced) section.classList.add('building');
+      import('../scripts/process-scene')
+        .then(({ startProcessScene }) => {
+          scene = startProcessScene(canvas, {
+            reduced,
+            auto: () => false,
+          });
+          update();
+        })
+        .catch(() => { stage.hidden = true; section.classList.remove('building'); });
+    }
+  }, { rootMargin: '600px 0px' }).observe(section);
+</script>

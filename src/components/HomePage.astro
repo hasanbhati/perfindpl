@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from './Hero.astro';
+import Value from './Value.astro';
 import Services from './Services.astro';
 import Work from './Work.astro';
 import Process from './Process.astro';
@@ -14,6 +15,7 @@ const m = t[lang].meta;
 ---
 <Base lang={lang} title={m.title} description={m.description} alternates={{ pl: routes.pl.home, en: routes.en.home }} home>
   <Hero lang={lang} />
+  <Value lang={lang} />
   <Services lang={lang} />
   <Work lang={lang} />
   <Process lang={lang} />

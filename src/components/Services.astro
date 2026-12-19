@@ -33,11 +33,11 @@ const media: Record<string, Media> = {
 };
 const nn = (i: number) => String(i + 1).padStart(2, '0');
 ---
-<section id="services" class="services cloud" aria-labelledby="services-title" data-deck>
-  <div class="track" data-track>
+<section id="services" class="services cloud" aria-labelledby="services-title" data-deck data-band>
+  <div class="track" data-track data-pin>
     <div class="stage">
       <div class="wrap layout">
-        <div class="copy">
+        <div class="copy glass slab">
           <div class="section-head">
             <h2 id="services-title" class="heading">{c.title}</h2>
             <p class="lead">{c.lead}</p>
@@ -93,7 +93,7 @@ const nn = (i: number) => String(i + 1).padStart(2, '0');
     </div>
   </div>
 
-  <div class="wrap scope">
+  <div class="wrap"><div class="scope glass slab">
     <div>
       <h3 class="minor">{c.included.title}</h3>
       <ul role="list">{c.included.items.map((it) => <li><Icon name="check" class="icon yes" />{it}</li>)}</ul>
@@ -102,12 +102,12 @@ const nn = (i: number) => String(i + 1).padStart(2, '0');
       <h3 class="minor">{c.excluded.title}</h3>
       <ul role="list">{c.excluded.items.map((it) => <li><Icon name="close" class="icon no" />{it}</li>)}</ul>
     </div>
-  </div>
+  </div></div>
 </section>
 
 <style>
   /* ---------- Base: a plain price list (no JS, reduced motion, short screens) ---------- */
-  .services { padding: clamp(80px, 10vw, 144px) 0; }
+  .services { padding: clamp(80px, 10vw, 144px) 0; color: var(--text); }
   .details { display: grid; gap: 8px; padding: 8px; border-radius: var(--radius-panel); background: var(--white); box-shadow: 0 0 0 1px var(--border); }
   .detail {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 32px; align-items: end;
@@ -134,6 +134,8 @@ const nn = (i: number) => String(i + 1).padStart(2, '0');
     .ask:hover :global(svg) { transform: translateX(2px); }
   }
   .deck { display: none; }
+  /* The glass slab is for the deck view; the plain list already has its own panel. */
+  .services:not(.on) .copy { padding: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 
   .scope { margin-top: 64px; display: grid; grid-template-columns: 1fr 1fr; gap: var(--gutter); }
   .scope ul { display: grid; gap: 8px; margin-top: 16px; }

@@ -1,72 +1,104 @@
 ---
 import Logo from './Logo.astro';
-import { t, routes, contact, type Lang } from '../data/site';
+import { t, routes, contact, phoneFor, type Lang } from '../data/site';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const c = t[lang];
 const home = routes[lang].home;
 const year = new Date().getFullYear();
+const phone = phoneFor(lang);
+const links = [
+  ...(['services', 'work', 'process', 'team', 'faq', 'contact'] as const).map((id) => ({ href: `${home}#${id}`, label: c.nav[id] })),
+];
 ---
-<footer class="footer dark">
+<!-- Compact footer: brand, links and contact share one band; links roll over like a cube on hover. -->
+<footer class="footer dark" data-band>
   <div class="wrap">
     <div class="top">
       <div class="about">
-        <a href={home} class="brand" aria-label={c.nav.home}><Logo variant="reverse" size={48} /></a>
-        <p class="name">PerFind</p>
-        <p class="tagline">We serve your tech needs, perfectly.</p>
-        <p class="muted">{c.footer.about}</p>
-      </div>
-      <nav aria-label={lang === 'pl' ? 'Stopka' : 'Footer'}>
-        <ul role="list">
-          {(['services', 'work', 'process', 'team', 'faq', 'contact'] as const).map((id) => (
-            <li><a href={`${home}#${id}`}>{c.nav[id]}</a></li>
-          ))}
-          <li><a href={routes[lang].privacy}>{c.footer.privacy}</a></li>
-        </ul>
-      </nav>
-      <div class="reach">
-        <p class="minor">{c.contact.label}</p>
-        <a href={`mailto:${contact.email}`}>{contact.email}</a>
-        <a href={contact.phoneHref}>{contact.phoneDisplay}</a>
-        <p class="minor follow">{c.footer.follow}</p>
-        <div class="social">
-          <a href={contact.linkedin} rel="noopener" target="_blank">LinkedIn</a>
-          <a href={contact.facebook} rel="noopener" target="_blank">Facebook</a>
+        <a href={home} class="brand" aria-label={c.nav.home}><Logo variant="reverse" size={36} /></a>
+        <div>
+          <p class="name">PerFind</p>
+          <p class="tagline">We serve your tech needs, perfectly.</p>
         </div>
       </div>
+
+      <nav aria-label={lang === 'pl' ? 'Stopka' : 'Footer'}>
+        <ul role="list">
+          {links.map((l) => (
+            <li><a class="roll" href={l.href}><span class="face">{l.label}</span><span class="face back" aria-hidden="true">{l.label}</span></a></li>
+          ))}
+        </ul>
+      </nav>
+
+      <div class="reach">
+        <a class="roll" href={`mailto:${contact.email}`}><span class="face">{contact.email}</span><span class="face back" aria-hidden="true">{contact.email}</span></a>
+        <a class="roll" href={phone.phoneHref}><span class="face">{phone.phoneDisplay}</span><span class="face back" aria-hidden="true">{phone.phoneDisplay}</span></a>
+      </div>
     </div>
+
     <div class="bottom">
       <p>© {year} PerFind. {c.footer.rights}</p>
-      <p class="mono">PL / EN</p>
+      <div class="meta">
+        <a href={routes[lang].privacy}>{c.footer.privacy}</a>
+        <span class="follow">
+          <span class="visually-hidden">{c.footer.follow}:</span>
+          <a href={contact.linkedin} rel="noopener" target="_blank">LinkedIn</a>
+          <a href={contact.facebook} rel="noopener" target="_blank">Facebook</a>
+        </span>
+        <span class="mono" aria-hidden="true">PL / EN</span>
+      </div>
     </div>
   </div>
 </footer>
 
 <style>
-  .footer { background: var(--canvas); color: var(--text); padding: 96px 0 max(32px, env(safe-area-inset-bottom)); border-top: 1px solid var(--border); }
-  .top { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 48px; }
-  .brand { display: inline-block; padding: 4px; margin: -4px; }
-  .name { margin-top: 20px; font: 500 1.75rem/1 var(--sans); letter-spacing: -0.04em; }
-  .tagline { margin-top: 8px; font: 400 0.8125rem/1.4 var(--mono); color: var(--foam); }
-  .about .muted { margin-top: 16px; max-width: 28ch; font-size: 1rem; }
-  ul { display: grid; gap: 4px; }
-  a { color: var(--text); text-decoration: none; font-size: 1rem; }
+  .footer { color: var(--text); padding: 40px 0 max(20px, env(safe-area-inset-bottom)); border-top: 1px solid var(--border); }
+  .top { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 24px 48px; }
+
+  .about { display: flex; align-items: center; gap: 16px; }
+  .brand { display: inline-flex; padding: 4px; margin: -4px; }
+  .name { font: 500 1.25rem/1.2 var(--sans); letter-spacing: -0.03em; }
+  .tagline { margin-top: 2px; font-size: 0.875rem; color: var(--muted); }
+
+  nav ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 24px; }
+  a { color: var(--text); text-decoration: none; font-size: 0.9375rem; }
   nav a, .reach a { display: inline-flex; min-height: 36px; align-items: center; }
-  .reach { display: flex; flex-direction: column; align-items: flex-start; }
-  .reach .minor { margin-bottom: 8px; }
-  .follow { margin-top: 24px; }
-  .social { display: flex; gap: 20px; }
-  @media (hover: hover) and (pointer: fine) {
-    a:hover { color: var(--foam); text-decoration: underline; }
+  .reach { display: flex; flex-direction: column; align-items: flex-end; }
+  .reach a { min-height: 28px; font-variant-numeric: tabular-nums; }
+
+  /* 3D roll: the label is the front of a tiny prism; on hover it turns to a mint face. */
+  .roll { position: relative; perspective: 240px; }
+  .face { display: block; transition: transform 320ms var(--ease-out), opacity 320ms var(--ease-out); transform-origin: 50% 50% -0.6em; backface-visibility: hidden; }
+  .face.back { position: absolute; inset: 0; display: flex; align-items: center; color: var(--foam); transform: rotateX(-90deg); opacity: 0; }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .roll:hover .face:not(.back) { transform: rotateX(90deg); opacity: 0; }
+    .roll:hover .face.back { transform: rotateX(0deg); opacity: 1; }
   }
-  .bottom { margin-top: 80px; padding-top: 24px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; gap: 16px; font-size: 0.875rem; color: var(--muted); }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
+    .roll:hover { color: var(--foam); }
+  }
+  .roll:focus-visible .face:not(.back) { color: var(--foam); }
+  .reach .face.back { justify-content: flex-end; }
+
+  .bottom { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 8px 24px; flex-wrap: wrap; font-size: 0.8125rem; color: var(--muted); }
+  .meta, .follow { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .bottom a { font-size: 0.8125rem; color: var(--muted); display: inline-flex; min-height: 32px; align-items: center; }
+  @media (hover: hover) and (pointer: fine) { .bottom a:hover { color: var(--foam); } }
   .mono { font-family: var(--mono); letter-spacing: 0.06em; }
-  @media (max-width: 800px) {
-    .top { grid-template-columns: 1fr 1fr; }
-    .about { grid-column: 1 / -1; }
+
+  @media (max-width: 1100px) {
+    .top { grid-template-columns: 1fr auto; }
+    nav { grid-column: 1 / -1; grid-row: 2; }
+    nav ul { justify-content: flex-start; }
   }
-  @media (max-width: 480px) {
-    .top { grid-template-columns: 1fr; }
-    .bottom { flex-direction: column; }
+  @media (max-width: 640px) {
+    .footer { padding-top: 32px; }
+    .top { grid-template-columns: 1fr; gap: 16px; }
+    .about { align-items: flex-start; }
+    nav ul { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 0 20px; }
+    .reach { align-items: flex-start; }
+    .reach .face.back { justify-content: flex-start; }
+    .bottom { flex-direction: column; align-items: flex-start; }
   }
 </style>

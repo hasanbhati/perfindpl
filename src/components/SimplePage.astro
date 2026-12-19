@@ -6,16 +6,16 @@ interface Props { lang: Lang; title: string; description: string; alternates: Re
 const { lang, title, description, alternates, noindex } = Astro.props;
 ---
 <Base lang={lang} title={`${title} — PerFind`} description={description} alternates={alternates} noindex={noindex}>
-  <section class="page dark">
-    <div class="wrap inner">
+  <section class="page dark" data-band>
+    <div class="wrap"><div class="inner glass slab">
       <h1 class="heading">{title}</h1>
       <div class="body"><slot /></div>
-    </div>
+    </div></div>
   </section>
 </Base>
 <style>
-  .page { min-height: 80svh; padding: calc(var(--header-h) + clamp(64px, 10vw, 128px)) 0 96px; background: var(--canvas); color: var(--text); }
-  .inner { display: grid; gap: 24px; max-width: calc(52rem + 2 * var(--margin)); margin-inline: 0; }
+  .page { min-height: 80svh; padding: calc(var(--header-h) + clamp(64px, 10vw, 128px)) 0 96px; color: var(--text); }
+  .inner { display: grid; gap: 24px; max-width: 56rem; margin-inline: 0; }
   .body { display: grid; gap: 18px; color: var(--muted); }
   .body :global(h2) { margin-top: 24px; color: var(--text); font: 500 1.5rem/1.25 var(--sans); letter-spacing: -0.03em; }
   .body :global(ul) { display: grid; gap: 6px; padding-left: 1.2em; }

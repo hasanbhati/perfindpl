@@ -19,9 +19,9 @@ const ui = {
 const total = projects.length;
 const nn = (n: number) => String(n).padStart(2, '0');
 ---
-<section id="work" class="work section dark" aria-labelledby="work-title" data-flow>
+<section id="work" class="work section dark" aria-labelledby="work-title" data-flow data-band>
   <div class="wrap">
-    <div class="section-head">
+    <div class="section-head glass slab">
       <h2 id="work-title" class="heading">{c.title}</h2>
       <p class="lead">{c.lead}</p>
     </div>
@@ -74,7 +74,7 @@ const nn = (n: number) => String(n).padStart(2, '0');
       })}
     </ul>
 
-    <div class="controls" data-controls hidden>
+    <div class="controls glass" data-controls hidden>
       <button class="ctrl" type="button" data-prev aria-label={ui.prev}><Icon name="arrow" class="icon flip" /></button>
       <p class="count" aria-hidden="true"><span data-count>01</span> / {nn(total)}</p>
       <button class="ctrl" type="button" data-next aria-label={ui.next}><Icon name="arrow" /></button>
@@ -83,7 +83,7 @@ const nn = (n: number) => String(n).padStart(2, '0');
         <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" /></svg>
       </button>
     </div>
-    <div class="metas" data-metas aria-live="off"></div>
+    <div class="metas glass slab" data-metas aria-live="off"></div>
   </div>
 
   <dialog class="live dark" aria-labelledby="live-title" data-live-dialog>
@@ -174,7 +174,7 @@ const nn = (n: number) => String(n).padStart(2, '0');
     transition: color 700ms var(--ease-out);
   }
 
-  .controls { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 8px; }
+  .controls { display: flex; justify-content: center; align-items: center; gap: 8px; width: fit-content; margin: 8px auto 0; padding: 6px; border-radius: 999px; }
   .controls[hidden] { display: none; }
   .ctrl {
     width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%;
@@ -193,7 +193,8 @@ const nn = (n: number) => String(n).padStart(2, '0');
   .count { min-width: 72px; text-align: center; font: 400 0.875rem/1 var(--mono); font-variant-numeric: tabular-nums; color: var(--muted); }
   .count span { color: var(--text); }
 
-  .metas { display: grid; justify-items: center; margin: 32px auto 0; max-width: 40em; padding-inline: var(--margin); }
+  .metas { display: grid; justify-items: center; margin: 24px auto 0; width: min(40em, calc(100% - 2 * var(--margin))); }
+  .metas:empty { display: none; }
   .metas .meta { grid-area: 1 / 1; justify-items: center; text-align: center; }
   .metas .meta[hidden] { display: none; }
   .metas .tags, .metas .actions { justify-content: center; }
@@ -205,7 +206,7 @@ const nn = (n: number) => String(n).padStart(2, '0');
     .on .grid { height: calc(var(--cw) * 0.625 + 36px + 72px); }
     .on .project { top: 36px; }
     .on .halo { top: calc(36px + var(--cw) * 0.33); }
-    .metas { margin-top: 24px; }
+    .metas { margin-top: 20px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .on .halo { transition: none; }

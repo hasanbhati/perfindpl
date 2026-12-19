@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { t, contact, type Lang } from '../data/site';
+import { t, contact, phoneFor, type Lang } from '../data/site';
 
 interface Props {
   lang: Lang;
@@ -29,7 +29,7 @@ const jsonLd = {
   slogan: 'We serve your tech needs, perfectly.',
   description: t[lang].meta.description,
   email: contact.email,
-  telephone: contact.phoneDisplay.replace(/\s/g, ''),
+  telephone: phoneFor(lang).phoneHref.replace('tel:', ''),
   areaServed: 'PL',
   founder: { '@type': 'Person', name: 'Hasan Bhati' },
   sameAs: [contact.facebook, contact.linkedin],
@@ -73,10 +73,34 @@ const jsonLd = {
 </head>
 <body>
   <a class="skip-link" href="#main">{c.skip}</a>
+  <canvas class="reveal-layer" aria-hidden="true" data-reveal></canvas>
   <Header lang={lang} alternates={alternates} />
   <main id="main" tabindex="-1">
     <slot />
   </main>
   <Footer lang={lang} />
+  <script>
+    // Cursor reveal across the page + pointer-lit glass. Mouse/trackpad only, full motion only.
+    const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    const canvas = document.querySelector<HTMLCanvasElement>('[data-reveal]')!;
+    if (fine && !reduced && !saveData) {
+      const boot = () => import('../scripts/reveal-layer').then(({ startRevealLayer }) => startRevealLayer(canvas)).catch(() => canvas.remove());
+      if ('requestIdleCallback' in window) requestIdleCallback(boot, { timeout: 2000 }); else setTimeout(boot, 500);
+
+      // The glass under the pointer catches the light where the pointer is.
+      let lit: HTMLElement | null = null;
+      addEventListener('pointermove', (e) => {
+        const g = (e.target as Element).closest?.<HTMLElement>('.glass') ?? null;
+        if (lit && lit !== g) { lit.style.removeProperty('--mx'); lit.style.removeProperty('--my'); }
+        lit = g;
+        if (!g) return;
+        const r = g.getBoundingClientRect();
+        g.style.setProperty('--mx', `${Math.round(e.clientX - r.left)}px`);
+        g.style.setProperty('--my', `${Math.round(e.clientY - r.top)}px`);
+      }, { passive: true });
+    } else canvas.remove();
+  </script>
 </body>
 </html>

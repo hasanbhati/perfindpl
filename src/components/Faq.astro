@@ -1,5 +1,5 @@
 ---
-import { t, type Lang } from '../data/site';
+import { t, routes, type Lang } from '../data/site';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const c = t[lang].faq;
@@ -7,45 +7,236 @@ const ld = {
   '@context': 'https://schema.org', '@type': 'FAQPage',
   mainEntity: c.items.map((it) => ({ '@type': 'Question', name: it.q, acceptedAnswer: { '@type': 'Answer', text: it.a } })),
 };
+const pad = (n: number) => String(n).padStart(2, '0');
+const total = pad(c.items.length);
 ---
-<section id="faq" class="section" aria-labelledby="faq-title">
-  <div class="wrap layout">
-    <div class="section-head">
-      <h2 id="faq-title" class="heading">{c.title}</h2>
-    </div>
-    <div class="list">
-      {c.items.map((it) => (
-        <details name="faq">
-          <summary><span>{it.q}</span><span class="pm" aria-hidden="true"></span></summary>
-          <div class="answer"><p>{it.a}</p></div>
-        </details>
-      ))}
+<!--
+  Two-column board: questions on the left, the chosen answer on a glass card on the right
+  that turns in 3D when you pick another. Phones: answers open under their question.
+  Every answer stays in the HTML (and in the FAQPage data below); without JS they all show.
+-->
+<section id="faq" class="section" aria-labelledby="faq-title" data-band>
+  <div class="wrap">
+    <div class="board" data-faq>
+      <div class="section-head glass slab">
+        <h2 id="faq-title" class="heading">{c.title}</h2>
+      </div>
+      <span class="marker" aria-hidden="true" data-marker></span>
+      <!-- Two ghost cards behind the answer give the right column a deck's depth. -->
+      <span class="deck" aria-hidden="true"><span></span><span></span></span>
+      <div class="col">
+      <!-- The glass sits behind the list, not on it: backdrop-filter would trap the answers inside. -->
+      <span class="list-bg glass" aria-hidden="true"></span>
+      <div class="list">
+        {c.items.map((it, i) => (
+          <div class="item">
+            <h3 class="q-h">
+              <button class="q" type="button" id={`faq-q-${i}`} aria-controls={`faq-a-${i}`} aria-expanded={i === 0 ? 'true' : 'false'} data-q={i}>
+                <span class="n" aria-hidden="true">{pad(i + 1)}</span>
+                <span class="qt">{it.q}</span>
+                <span class="chev" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="a" id={`faq-a-${i}`} role="region" aria-labelledby={`faq-q-${i}`} data-a={i}>
+              <div class="card glass">
+                <p class="count" aria-hidden="true"><span>{pad(i + 1)}</span> / {total}</p>
+                <p class="aq" aria-hidden="true">{it.q}</p>
+                <p class="at">{it.a}</p>
+                <p class="more">{c.more} <a href={`${routes[lang].home}#contact`}>{c.ask}<span aria-hidden="true"> →</span></a></p>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      </div>
     </div>
   </div>
   <script type="application/ld+json" set:html={JSON.stringify(ld)} />
 </section>
 
 <style>
-  .layout { display: grid; grid-template-columns: 5fr 7fr; gap: var(--gutter); }
-  .list { border-top: 1px solid var(--line); }
-  details { border-bottom: 1px solid var(--line); }
-  summary {
-    display: flex; justify-content: space-between; align-items: center; gap: 24px;
-    min-height: 72px; padding: 16px 0; cursor: pointer; list-style: none;
-    font: 500 1.25rem/1.35 var(--sans); letter-spacing: -0.02em;
+  .board { position: relative; }
+  .board .section-head { width: auto; margin-bottom: 16px; }
+  .col { position: relative; }
+  .list { padding: 8px; }
+  .list-bg { position: absolute; inset: 0; border-radius: var(--radius-card, 20px); pointer-events: none; }
+  .item + .item .q-h { border-top: 1px solid var(--line); }
+  .q {
+    position: relative; z-index: 1; display: flex; align-items: center; gap: 16px; width: 100%;
+    min-height: 56px; padding: 12px 16px; border: 0; border-radius: 12px; background: none; cursor: pointer;
+    color: var(--text); text-align: left; font: 500 1.0625rem/1.35 var(--sans); letter-spacing: -0.01em;
+    transition: color 200ms ease;
   }
-  summary::-webkit-details-marker { display: none; }
-  .pm { position: relative; flex: none; width: 20px; height: 20px; }
-  .pm::before, .pm::after { content: ''; position: absolute; left: 50%; top: 50%; width: 16px; height: 2px; margin: -1px 0 0 -8px; background: var(--teal); border-radius: 2px; transition: transform 200ms var(--ease-out); }
-  .pm::after { transform: rotate(90deg); }
-  details[open] .pm::after { transform: rotate(0deg); }
-  .answer p { padding: 0 48px 24px 0; color: var(--muted); font-size: 1.0625rem; max-width: 40em; }
-  @supports (interpolate-size: allow-keywords) {
-    details { interpolate-size: allow-keywords; }
-    details::details-content { height: 0; overflow: clip; transition: height 280ms var(--ease-out), content-visibility 280ms allow-discrete; }
-    details[open]::details-content { height: auto; }
+  .n { flex: none; font: 400 0.8125rem/1 var(--mono); font-variant-numeric: tabular-nums; color: var(--muted); transition: color 200ms ease; }
+  .qt { flex: 1; }
+  .chev { flex: none; width: 8px; height: 8px; border: solid var(--teal); border-width: 2px 2px 0 0; transform: rotate(45deg); opacity: 0.5; transition: transform 240ms var(--ease-out), opacity 200ms ease; }
+  .q[aria-expanded='true'] { color: var(--ink); }
+  .q[aria-expanded='true'] .n { color: var(--teal); }
+  .q[aria-expanded='true'] .chev { opacity: 1; }
+  @media (hover: hover) and (pointer: fine) { .q:hover { color: var(--teal); } .q:hover .chev { opacity: 1; } }
+  .q:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+
+  .card { padding: clamp(24px, 3vw, 36px); border-radius: var(--radius-card, 20px); }
+  .count { font: 400 0.8125rem/1 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .count span { color: var(--teal); }
+  .aq { margin-top: 16px; font: 500 clamp(1.375rem, 2vw, 1.75rem)/1.2 var(--sans); letter-spacing: -0.03em; color: var(--ink); }
+  .at { margin-top: 14px; font-size: 1.0625rem; line-height: 1.6; color: var(--muted); max-width: 38em; }
+  .more { display: none; }
+  .deck { display: none; }
+
+  /* No JS: a plain list, every answer under its question. */
+  .board:not(.ready) .a { padding: 0 8px 12px; }
+  .board:not(.ready) .chev, .board:not(.ready) .aq { display: none; }
+  .marker { display: none; }
+
+  /* ---------- Board (wide screens) ---------- */
+  @media (min-width: 901px) {
+    .board.ready { display: grid; grid-template-columns: 5fr 7fr; gap: var(--gutter); align-items: start; align-content: start; }
+    /* Left column: heading, then the questions. The answer card spans both on the right. */
+    .board.ready { row-gap: 16px; }
+    .board.ready .section-head { grid-column: 1; grid-row: 1; margin: 0; }
+    .board.ready .col { grid-column: 1; grid-row: 2; position: static; display: grid; }
+    .board.ready .list, .board.ready .list-bg { grid-column: 1; grid-row: 1; }
+    .board.ready .list-bg { position: relative; inset: auto; align-self: stretch; }
+    /* The answers leave the list and stack in the right column, in one shared 3D space. */
+    .board.ready .a {
+      position: absolute; top: 0; right: 0; width: calc((100% - var(--gutter)) * 7 / 12);
+      perspective: 1400px; pointer-events: none;
+    }
+    .board.ready .a .card { transform-origin: 50% 50% -80px; backface-visibility: hidden; opacity: 0; display: flex; flex-direction: column; min-height: var(--card-h, 0px); }
+    .board.ready .more { display: block; margin-top: auto; padding-top: 24px; border-top: 1px solid var(--line); font-size: 0.9375rem; color: var(--muted); }
+    .board.ready .more a { color: var(--teal); font-weight: 500; text-decoration: none; }
+    @media (hover: hover) and (pointer: fine) { .board.ready .more a:hover { text-decoration: underline; } }
+    .board.ready .at { margin-bottom: 24px; }
+    /* Deck: two thinner cards peeking out under the answer card. */
+    .board.ready .deck {
+      display: block; position: absolute; top: 0; right: 0; width: calc((100% - var(--gutter)) * 7 / 12); height: var(--card-h, 0px);
+      pointer-events: none;
+    }
+    .board.ready .deck span {
+      position: absolute; inset: 0; border-radius: var(--radius-card, 20px);
+      background: rgb(255 255 255 / 0.38); box-shadow: inset 0 0 0 1px rgb(7 45 59 / 0.06), 0 10px 30px rgb(7 45 59 / 0.06);
+    }
+    .board.ready .deck span:nth-child(1) { transform: translateY(12px) scale(0.96); }
+    .board.ready .deck span:nth-child(2) { transform: translateY(24px) scale(0.92); opacity: 0.6; }
+    .board.ready .a.shown { pointer-events: auto; }
+    .board.ready .a.shown .card { opacity: 1; }
+    .board.ready .a[hidden] { display: block; visibility: hidden; }
+    .board.ready .a.shown[hidden] { visibility: visible; }
+
+    /* The active row's highlight slides between questions. */
+    .board.ready .marker {
+      display: block; position: absolute; left: 8px; top: 0; width: 0; height: 56px; border-radius: 12px;
+      background: rgb(0 125 121 / 0.1); box-shadow: inset 0 0 0 1px rgb(0 125 121 / 0.22);
+      transition: transform 380ms var(--ease-out), height 380ms var(--ease-out);
+    }
   }
-  @media (hover: hover) and (pointer: fine) { summary:hover { color: var(--teal); } }
-  @media (prefers-reduced-motion: reduce) { details::details-content { transition: none; } }
-  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .answer p { padding-right: 0; } }
+
+  /* 3D turn between answers: like flipping cards on a rolodex. Direction follows the list. */
+  @keyframes faq-in-down { from { opacity: 0; transform: rotateX(-28deg) translateY(28px) translateZ(-60px); } to { opacity: 1; transform: none; } }
+  @keyframes faq-out-down { from { opacity: 1; transform: none; } to { opacity: 0; transform: rotateX(28deg) translateY(-28px) translateZ(-60px); } }
+  @keyframes faq-in-up { from { opacity: 0; transform: rotateX(28deg) translateY(-28px) translateZ(-60px); } to { opacity: 1; transform: none; } }
+  @keyframes faq-out-up { from { opacity: 1; transform: none; } to { opacity: 0; transform: rotateX(-28deg) translateY(28px) translateZ(-60px); } }
+  @media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+    .board.ready .a.in-down .card { animation: faq-in-down 520ms var(--ease-out) both; }
+    .board.ready .a.out-down .card { animation: faq-out-down 360ms var(--ease-out) both; }
+    .board.ready .a.in-up .card { animation: faq-in-up 520ms var(--ease-out) both; }
+    .board.ready .a.out-up .card { animation: faq-out-up 360ms var(--ease-out) both; }
+  }
+  @media (min-width: 901px) and (prefers-reduced-motion: reduce) {
+    .board.ready .a .card { transition: opacity 200ms ease; }
+    .board.ready .marker { transition: none; }
+  }
+
+  /* ---------- Phones: answers open under their question ---------- */
+  @media (max-width: 900px) {
+    .board.ready .a .aq { display: none; }
+    .board.ready .a .card { margin: 0 4px 12px; padding: 20px; background: var(--glass-solid, rgb(255 255 255 / 0.92)); box-shadow: none; backdrop-filter: none; }
+    .board.ready .a .count { display: none; }
+    .board.ready .a .at { margin-top: 0; }
+    .board.ready .q[aria-expanded='true'] .chev { transform: rotate(135deg); }
+    .board.ready .chev { transform: rotate(45deg); }
+    @media (prefers-reduced-motion: no-preference) {
+      .board.ready .a:not([hidden]) .card { animation: faq-open 320ms var(--ease-out) both; }
+    }
+  }
+  @keyframes faq-open { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 </style>
+
+<script>
+  const board = document.querySelector<HTMLElement>('[data-faq]')!;
+  const list = board.querySelector<HTMLElement>('.list')!;
+  const col = board.querySelector<HTMLElement>('.col')!;
+  const marker = board.querySelector<HTMLElement>('[data-marker]')!;
+  const qs = [...board.querySelectorAll<HTMLButtonElement>('[data-q]')];
+  const as = [...board.querySelectorAll<HTMLElement>('[data-a]')];
+  const wide = matchMedia('(min-width: 901px)');
+  const ANIM = ['in-down', 'out-down', 'in-up', 'out-up'];
+  let current = 0;
+
+  // Wide: exactly one answer shows on the card. Narrow: an accordion, any can close.
+  function render(prev = -1) {
+    qs.forEach((q, i) => q.setAttribute('aria-expanded', String(i === current)));
+    as.forEach((a, i) => {
+      a.hidden = i !== current;
+      a.classList.toggle('shown', i === current);
+      if (i !== prev && i !== current) a.classList.remove(...ANIM);
+    });
+    if (wide.matches && prev >= 0 && prev !== current) {
+      const dir = current > prev ? 'down' : 'up';
+      const out = as[prev], inn = as[current];
+      out.classList.remove(...ANIM); inn.classList.remove(...ANIM);
+      void out.offsetWidth; // restart the keyframes
+      out.classList.add('shown', `out-${dir}`);
+      out.hidden = false;
+      inn.classList.add(`in-${dir}`);
+      const done = () => { if (out !== as[current]) { out.classList.remove('shown', `out-${dir}`); out.hidden = true; } };
+      out.addEventListener('animationend', done, { once: true });
+      setTimeout(done, 450);
+      // Never leave a card half-turned: if the animation clock is paused (a background tab),
+      // jump both cards to their end state just after the turn should have finished.
+      setTimeout(() => inn.querySelector('.card')?.getAnimations().forEach((x) => x.finish()), 600);
+    }
+    layout();
+  }
+
+  // Wide: move the highlight to the active row, and give the board the card's height.
+  function layout() {
+    if (!wide.matches) { board.style.minHeight = ''; return; }
+    if (current < 0) current = 0;
+    const q = qs[current];
+    marker.style.transform = `translateY(${q.offsetTop}px)`;
+    marker.style.height = `${q.offsetHeight}px`;
+    marker.style.width = `${list.offsetWidth - 16}px`;
+    // The card is as tall as the list (or its own content, if longer).
+    const colBottom = col.offsetTop + col.offsetHeight;
+    board.style.setProperty('--card-h', `${colBottom}px`);
+    const card = as[current].offsetHeight;
+    board.style.minHeight = `${Math.max(colBottom, card) + 24}px`;
+  }
+
+  qs.forEach((q, i) => {
+    q.addEventListener('click', () => {
+      const prev = current;
+      if (wide.matches) { if (i === current) return; current = i; }
+      else current = current === i ? -1 : i;
+      render(prev);
+    });
+    // Up / Down move between questions (and open them on wide screens, like tabs).
+    q.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Home' && e.key !== 'End') return;
+      e.preventDefault();
+      const n = qs.length;
+      const j = e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : (i + (e.key === 'ArrowDown' ? 1 : -1) + n) % n;
+      qs[j].focus();
+      if (wide.matches) qs[j].click();
+    });
+  });
+
+  wide.addEventListener('change', () => { if (current < 0) current = 0; render(); });
+  const ro = new ResizeObserver(layout);
+  ro.observe(list);
+  ro.observe(board.querySelector<HTMLElement>('.section-head')!);
+  board.classList.add('ready');
+  render();
+</script>

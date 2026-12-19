@@ -12,6 +12,14 @@ export const contact = {
   linkedin: 'https://www.linkedin.com/company/perfindrecruitments',
 };
 
+// Who picks up the phone: Polish-speaking clients talk to Mikołaj, English-speaking to Hasan.
+export const phones = {
+  hasan: { name: 'Hasan', speaks: 'en', phoneDisplay: '+48 796 532 155', phoneHref: 'tel:+48796532155', whatsapp: 'https://wa.me/48796532155' },
+  mikolaj: { name: 'Mikołaj', speaks: 'pl', phoneDisplay: '+48 697 450 297', phoneHref: 'tel:+48697450297', whatsapp: 'https://wa.me/48697450297' },
+} as const;
+/** The phone line for a page's language (footer, thank-you page, structured data). */
+export const phoneFor = (lang: 'pl' | 'en') => (lang === 'pl' ? phones.mikolaj : phones.hasan);
+
 export const routes = {
   pl: { home: '/', privacy: '/polityka-prywatnosci/', thanks: '/dziekujemy/' },
   en: { home: '/en/', privacy: '/en/privacy/', thanks: '/en/thank-you/' },
@@ -56,13 +64,26 @@ const pl = {
   nav: { services: 'Usługi', work: 'Realizacje', process: 'Proces', team: 'Zespół', faq: 'FAQ', contact: 'Kontakt', menu: 'Menu', close: 'Zamknij menu', home: 'PerFind — strona główna', switchLang: 'English', switchLangLabel: 'Switch to English' },
   hero: {
     label: 'Studio stron i aplikacji · Polska',
-    title: ['Strony, sklepy internetowe', 'i małe aplikacje', 'dla niezależnych firm.'],
+    title: ['Napraw swoją obecność', 'w sieci — '],
+    accent: 'z nami.',
     lead: 'Projektujemy, programujemy i wdrażamy — od pierwszej rozmowy, przez start, po dwa tygodnie opieki. Jeden zespół, strona od 850 zł netto.',
     cta: 'Poproś o wycenę projektu',
     secondary: 'Zobacz realizacje',
-    hint: 'Przesuń kursor — zobacz, co jest pod spodem',
-    hintTouch: 'Dotknij i przeciągnij — zobacz, co jest pod spodem',
     tagline: 'We serve your tech needs, perfectly.',
+  },
+  value: {
+    title: 'Więcej niż strona.',
+    lead: 'Strona ma przynosić klientów, nie tylko dobrze wyglądać. Dlatego każdą budujemy tak, by pracowała na Twoją firmę.',
+    items: [
+      { icon: 'search', title: 'Łatwo Cię znaleźć', desc: 'Przygotowana pod Google: szybka, uporządkowana i z jasnym opisem oferty, który rozumieją też asystenci AI.' },
+      { icon: 'clock', title: 'Zrozumiała w kilka sekund', desc: 'Co robisz, dla kogo i gdzie — jasne od pierwszego ekranu.' },
+      { icon: 'chat', title: 'Prosta droga do kontaktu', desc: 'Telefon jednym dotknięciem i krótki formularz, bez zbędnych pól.' },
+      { icon: 'shield', title: 'Szybka i bezpieczna', desc: 'Szybko się ładuje, działa na bezpiecznym połączeniu i dba o dane Twoich klientów.' },
+      { icon: 'phone', title: 'Wygodna na telefonie', desc: 'Większość klientów szuka z telefonu. Projektujemy najpierw pod mały ekran, potem pod duży.' },
+      { icon: 'star', title: 'Buduje zaufanie', desc: 'Miejsce na realizacje, opinie i ceny — to, co przekonuje klienta, zanim zadzwoni.' },
+      { icon: 'key', title: 'Należy do Ciebie', desc: 'Domena, konta i dane są Twoje. Nie zostajesz przywiązany do nas.' },
+      { icon: 'eye', title: 'Czytelna dla każdego', desc: 'Wyraźny kontrast, duże przyciski i obsługa z klawiatury. Z Twojej strony skorzysta więcej osób.' },
+    ],
   },
   services: {
     label: 'Usługi i ceny',
@@ -148,12 +169,14 @@ const pl = {
     label: 'Zespół',
     title: 'Rozmawiasz z ludźmi, którzy budują.',
     people: [
-      { name: 'Hasan Bhati', role: 'Założyciel i programista', bio: 'Projektuje i programuje strony oraz aplikacje PerFind — od pierwszego szkicu do wdrożenia.', initials: 'HB', linkedin: '' },
-      { name: 'Mikolaj', role: 'Opiekun klienta (sprzedaż)', bio: 'Pomaga dobrać pakiet, przygotowuje wycenę i jest Twoim pierwszym kontaktem.', initials: 'M', linkedin: '' },
+      { name: 'Hasan Bhati', role: 'Założyciel i główny programista', bio: 'Kieruje PerFind i sam programuje każdą stronę oraz aplikację — od pierwszego szkicu do wdrożenia. Każdy projekt osobiście zatwierdza, zanim trafi do sieci.', initials: 'HB', linkedin: 'https://www.linkedin.com/in/hasanbhati/', photo: '/team/hasan.webp', phoneDisplay: '+48 796 532 155', phoneHref: 'tel:+48796532155' },
+      { name: 'Mikołaj Witko', role: 'Sprzedaż i opieka nad klientem', bio: 'Pomaga dobrać pakiet, przygotowuje wycenę i zostaje Twoim opiekunem przez całą współpracę.', initials: 'MW', linkedin: 'https://www.linkedin.com/in/miko%C5%82aj-witko-697227343/', photo: '/team/mikolaj.webp', phoneDisplay: '+48 697 450 297', phoneHref: 'tel:+48697450297' },
     ],
   },
   faq: {
     label: 'FAQ',
+    more: 'Nie ma tu Twojego pytania?',
+    ask: 'Zapytaj nas',
     title: 'Częste pytania',
     items: [
       { q: 'Ile kosztuje strona internetowa?', a: 'Strona statyczna kosztuje od 850 zł netto, animowana od 1250 zł netto, a strona 3D od 1700 zł netto. Dokładną kwotę podajemy po rozmowie o zakresie.' },
@@ -171,7 +194,8 @@ const pl = {
     lead: 'Odpowiadamy na każde zapytanie, zwykle w ciągu jednego dnia roboczego.',
     or: 'Wolisz porozmawiać?',
     call: 'Zadzwoń',
-    whatsapp: 'Napisz na WhatsAppie',
+    whatsapp: 'WhatsApp',
+    inLang: { pl: 'Po polsku', en: 'Po angielsku' },
     email: 'Napisz e-mail',
     form: {
       name: 'Imię i nazwisko',
@@ -200,7 +224,6 @@ const pl = {
     },
   },
   footer: {
-    about: 'Strony internetowe, sklepy i aplikacje dla niezależnych firm.',
     privacy: 'Polityka prywatności',
     rights: 'Wszystkie prawa zastrzeżone.',
     follow: 'Obserwuj nas',
@@ -228,13 +251,26 @@ const en: typeof pl = {
   nav: { services: 'Services', work: 'Work', process: 'Process', team: 'Team', faq: 'FAQ', contact: 'Contact', menu: 'Menu', close: 'Close menu', home: 'PerFind home', switchLang: 'Polski', switchLangLabel: 'Przełącz na polski' },
   hero: {
     label: 'Web & app studio · Poland',
-    title: ['Websites, online shops', 'and small apps for', 'independent businesses.'],
+    title: ['Fix your internet presence,', ''],
+    accent: 'with us.',
     lead: 'We design, build and launch — from the first call to launch day and two weeks of support after it. One team, websites from 850 zł + VAT.',
     cta: 'Request a project estimate',
     secondary: 'See our work',
-    hint: 'Move your cursor — see what’s underneath',
-    hintTouch: 'Touch and drag — see what’s underneath',
     tagline: 'We serve your tech needs, perfectly.',
+  },
+  value: {
+    title: 'More than a website.',
+    lead: 'A website should bring you customers, not just look good. So we build every one to work for your business.',
+    items: [
+      { icon: 'search', title: 'Easy to find', desc: 'Built for Google: fast, well structured and with a clear description of what you offer, one AI assistants understand too.' },
+      { icon: 'clock', title: 'Clear in seconds', desc: 'What you do, for whom and where, clear from the first screen.' },
+      { icon: 'chat', title: 'Easy to contact you', desc: 'One tap to call and a short form with no needless fields.' },
+      { icon: 'shield', title: 'Fast and secure', desc: 'Loads quickly, runs on a secure connection and looks after your customers’ data.' },
+      { icon: 'phone', title: 'Made for phones', desc: 'Most customers search on a phone. We design for the small screen first, then the large one.' },
+      { icon: 'star', title: 'Builds trust', desc: 'Room for your work, reviews and prices: what convinces a customer before they call.' },
+      { icon: 'key', title: 'Yours to keep', desc: 'The domain, accounts and data are yours. You are never tied to us.' },
+      { icon: 'eye', title: 'Easy for everyone to use', desc: 'Clear contrast, large buttons and keyboard support, so more people can use your site.' },
+    ],
   },
   services: {
     label: 'Services & pricing',
@@ -320,12 +356,14 @@ const en: typeof pl = {
     label: 'Team',
     title: 'You talk to the people who build it.',
     people: [
-      { name: 'Hasan Bhati', role: 'Founder & Developer', bio: 'Designs and develops PerFind’s websites and apps — from the first sketch to deployment.', initials: 'HB', linkedin: '' },
-      { name: 'Mikolaj', role: 'Sales Representative', bio: 'Helps you choose a package, prepares your estimate and is your first point of contact.', initials: 'M', linkedin: '' },
+      { name: 'Hasan Bhati', role: 'Founder & Lead Developer', bio: 'Runs PerFind and builds every website and app himself — from the first sketch to launch. He signs off every project personally before it goes live.', initials: 'HB', linkedin: 'https://www.linkedin.com/in/hasanbhati/', photo: '/team/hasan.webp', phoneDisplay: '+48 796 532 155', phoneHref: 'tel:+48796532155' },
+      { name: 'Mikołaj Witko', role: 'Sales & Account Manager', bio: 'Helps you choose a package, prepares your estimate and stays your contact for as long as we work together.', initials: 'MW', linkedin: 'https://www.linkedin.com/in/miko%C5%82aj-witko-697227343/', photo: '/team/mikolaj.webp', phoneDisplay: '+48 697 450 297', phoneHref: 'tel:+48697450297' },
     ],
   },
   faq: {
     label: 'FAQ',
+    more: 'Didn’t find your question?',
+    ask: 'Ask us',
     title: 'Common questions',
     items: [
       { q: 'How much does a website cost?', a: 'A static website starts at 850 zł + VAT, an animated one at 1250 zł + VAT and a 3D motion website at 1700 zł + VAT. We confirm the exact price once we know the scope.' },
@@ -342,8 +380,9 @@ const en: typeof pl = {
     title: 'Tell us what you need.',
     lead: 'We reply to every enquiry, usually within one working day.',
     or: 'Prefer to talk?',
-    call: 'Call us',
-    whatsapp: 'Message on WhatsApp',
+    call: 'Call',
+    whatsapp: 'WhatsApp',
+    inLang: { pl: 'In Polish', en: 'In English' },
     email: 'Send an email',
     form: {
       name: 'Full name',
@@ -372,7 +411,6 @@ const en: typeof pl = {
     },
   },
   footer: {
-    about: 'Websites, online stores and apps for independent businesses.',
     privacy: 'Privacy policy',
     rights: 'All rights reserved.',
     follow: 'Follow us',

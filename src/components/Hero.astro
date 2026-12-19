@@ -1,89 +1,147 @@
 ---
 import Icon from './Icon.astro';
-import { t, type Lang } from '../data/site';
+import Logo from './Logo.astro';
+import { t, routes, altLang, type Lang } from '../data/site';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const c = t[lang].hero;
+const nav = t[lang].nav;
+const other = altLang(lang);
+const links = [
+  ['services', nav.services], ['work', nav.work], ['process', nav.process], ['team', nav.team], ['faq', nav.faq],
+] as const;
 ---
-<section class="hero dark" aria-labelledby="hero-title" data-hero>
-  <div class="poster" aria-hidden="true"></div>
-  <canvas class="scene" aria-hidden="true" data-hero-canvas></canvas>
-  <div class="shade" aria-hidden="true"></div>
+<!--
+  "Designed in glass": the hero is a slab of smoked glass, shattered. Everything on it
+  (the menu, the headline, the button) is printed on the shards, and scrolling glues
+  the glass, and the message, back together.
+  The DOM below is the real content: visible as a plain hero until the 3D scene runs,
+  then transparent, mapped onto the glass so text stays selectable and links clickable.
+-->
+<section class="hero dark" aria-labelledby="hero-title" data-hero data-band>
+  <div class="stage" data-pin data-stage>
+    <canvas class="scene" aria-hidden="true" data-hero-canvas></canvas>
 
-  <div class="wrap content">
-    <h1 id="hero-title" class="display">
-      {c.title.map((line, i) => <span class="line enter" data-i={i + 1}>{line}{' '}</span>)}
-    </h1>
-    <p class="lead enter" data-i="4">{c.lead}</p>
-    <div class="actions enter" data-i="5">
-      <a class="button" href="#contact">{c.cta}<Icon name="arrow" /></a>
-      <a class="button ghost" href="#work">{c.secondary}</a>
+    <nav class="slab layer" aria-label={lang === 'pl' ? 'Główna' : 'Main'} data-slab>
+      <a href={routes[lang].home} class="brand" aria-label={nav.home}>
+        <Logo variant="reverse" size={34} />
+        <span class="word">PerFind</span>
+      </a>
+      <div class="slab-end">
+        <ul role="list">
+          {links.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}
+        </ul>
+        <a class="lang" href={routes[other].home} hreflang={other} lang={other} aria-label={nav.switchLangLabel}>{other.toUpperCase()}</a>
+        <a class="pill" href="#contact">{nav.contact}</a>
+      </div>
+    </nav>
+
+    <div class="panel layer" data-panel>
+      <h1 id="hero-title" class="display">
+        {c.title.map((line, i) => (
+          <span class="line enter" data-i={i + 1}>{line}{i === c.title.length - 1 ? <em class="accent">{c.accent}</em> : ' '}</span>
+        ))}
+      </h1>
+      <a class="button cta enter" data-i="3" href="#contact">{c.cta}<Icon name="arrow" /></a>
     </div>
-  </div>
 
-  <p class="hint" aria-hidden="true" data-hint>
-    <span class="dot"></span>
-    <span class="fine">{c.hint}</span>
-    <span class="touch">{c.hintTouch}</span>
-  </p>
+  </div>
 </section>
 
 <style>
-  .hero {
-    position: relative; isolation: isolate; overflow: hidden;
-    min-height: max(640px, 100svh); display: flex; align-items: center;
-    background: var(--ink); color: var(--text);
-    padding: calc(var(--header-h) + 48px) 0 120px;
-  }
-  .poster {
-    position: absolute; inset: 0; z-index: -3;
-    background: url('/img/Glass.webp') right center / cover no-repeat;
-    opacity: 0.85;
+  /* Black: the glass is the only layer, and the cracks between shards read as black. */
+  .hero { --canvas: #030607; position: relative; height: max(560px, 100svh); color: var(--text); }
+  /* With the glass running, the hero gets scroll room: the stage stays pinned while it glues back. */
+  .hero.on { height: max(1000px, 190svh); }
+  .stage {
+    position: sticky; top: 0; height: max(560px, 100svh); overflow: hidden; background: #030607;
+    container-type: size; /* cqw/cqh = the stage, the same box the glass lays itself out in */
   }
   .scene {
-    position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%;
-    opacity: 0; transition: opacity 1200ms var(--ease-out);
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    opacity: 0; transition: opacity 300ms ease; /* the shards themselves fade in, one by one */
   }
+  @media (prefers-reduced-motion: reduce) { .scene { transition-duration: 600ms; } }
+
+  /* While the glass loads, the headline waits for it: it arrives printed on the shards.
+     .plain (set by the script) shows it straight away when there will be no glass; the
+     late animation shows it anyway if the script never runs. */
+  @media (scripting: enabled) {
+    .hero:not(.plain):not(.glass) .panel { opacity: 0; animation: late-show 400ms ease 3s forwards; }
+  }
+  @keyframes late-show { to { opacity: 1; } }
   .hero.ready .scene { opacity: 1; }
-  .shade {
-    position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    background:
-      linear-gradient(90deg, rgb(7 45 59 / 0.92) 0%, rgb(7 45 59 / 0.6) 38%, rgb(7 45 59 / 0) 62%),
-      linear-gradient(0deg, rgb(7 45 59 / 0.85) 0%, rgb(7 45 59 / 0) 28%);
-  }
-  .content { display: grid; gap: 28px; pointer-events: none; }
-  .content a { pointer-events: auto; }
-  h1 { max-width: 13em; font-size: clamp(2.5rem, 5.2vw, 4.75rem); }
-  .line { display: block; }
-  .lead { max-width: min(33em, 56vw); }
-  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
 
-  .hint {
-    position: absolute; right: var(--margin); bottom: 32px; display: flex; align-items: center; gap: 10px;
-    font: 400 0.75rem/1.3 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--line);
-    opacity: 0; transition: opacity 600ms ease 1.6s;
+  /* ---------- plain hero (before or without the glass) ----------
+     Laid out with the same formula the glass uses (hero-scene.ts layout()), so the
+     headline is already where the glass will print it and does not move at the hand-off. */
+  .panel {
+    --fs: min(11.5cqw, 46px);
+    position: absolute; left: -5cqw; width: 110cqw; top: var(--header-h); bottom: 0;
+    padding: 0 6cqw;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: calc(var(--fs) * 0.55); text-align: center;
   }
-  .hero.ready .hint { opacity: 1; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); }
-  .touch { display: none; }
-  @media (pointer: coarse) { .fine { display: none; } .touch { display: inline; } }
+  @media (min-width: 961px) {
+    .panel {
+      --fs: min(6.2cqw, (104.5cqh - max(76px, 10cqh)) * 0.17, 104px);
+      top: max(76px, 10cqh);
+    }
+  }
+  h1 { font-size: var(--fs); max-width: none; }
+  .line { display: block; white-space: nowrap; }
+  .accent { font-style: normal; color: var(--foam); }
+  .slab { display: none; }
 
-  /* Entrance: staggered rise, once per page load */
-  .enter { animation: rise 900ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 70ms + 80ms); }
-  [data-i='1'] { --i: 1; } [data-i='2'] { --i: 2; } [data-i='3'] { --i: 3; } [data-i='4'] { --i: 4; } [data-i='5'] { --i: 5; }
+  /* ---------- glass mode: layers mapped onto the shards by the script ---------- */
+  .glass .layer { inset: auto; left: 0; top: 0; transform-origin: 0 0; }
+  .glass .panel.layer { padding: 0 6%; gap: calc(var(--fs, 64px) * 0.55); }
+  .glass .layer h1 { font-size: var(--fs, 64px); }
+  /* Until the glass has drawn its first frame, the real layer is measured but not shown;
+     the frozen copy of the plain hero (.ghost) holds the screen, then fades as the glass fades in. */
+  .glass:not(.ready) .layer { opacity: 0; }
+  /* The glass fades in first; the plain copy fades out just after, so the screen is never empty. */
+  .ghost { display: none; pointer-events: none; transition: opacity 260ms ease 140ms; }
+  .hero.plain .ghost { display: flex; }
+  .ghost .enter { animation: none; } /* a frozen copy: it must not replay the entrance */
+  .hero.ready .ghost { opacity: 0; }
+  .glass.wide .slab {
+    position: absolute; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2.2%;
+  }
+  .brand { display: inline-flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; }
+  .word { font: 500 1.375rem/1 var(--sans); letter-spacing: -0.04em; }
+  .slab-end { display: flex; align-items: center; gap: 12px; }
+  .slab ul { display: flex; gap: 4px; margin-right: 12px; }
+  .slab ul a, .lang {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 12px;
+    color: var(--text); text-decoration: none; font: 500 0.9375rem/1 var(--sans);
+  }
+  .lang { font: 400 0.8125rem/1 var(--mono); letter-spacing: 0.06em; min-width: 44px; }
+  .pill {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: var(--radius-control);
+    background: var(--mint); color: var(--ink); text-decoration: none; font: 600 0.9375rem/1 var(--sans);
+  }
+  /* Printed on the glass: the DOM copy is invisible but still selectable and clickable. */
+  .glass.printed .layer, .glass.printed .layer :global(*) { color: transparent; background: transparent; }
+  .glass.printed .layer :global(svg) { opacity: 0; }
+  .glass.printed .layer :global(*::selection) { background: rgb(102 242 183 / 0.32); color: transparent; }
+  .glass.printed .layer a:focus-visible { outline: 2px solid var(--foam); outline-offset: 4px; }
+
+  .glass .layer .enter { animation: none; }
+  .glass.measuring .layer, .glass.measuring .layer :global(*) { transition: none !important; }
+
+  /* Entrance: staggered rise, once per page load (plain hero only) */
+  .enter { animation: rise 900ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 80ms + 80ms); }
+  [data-i='1'] { --i: 1; } [data-i='2'] { --i: 2; } [data-i='3'] { --i: 3; }
   @keyframes rise { from { opacity: 0; transform: translateY(28px); } }
 
   @media (max-width: 900px) {
-    .hero { align-items: flex-start; padding-top: calc(var(--header-h) + 40px); padding-bottom: 45svh; }
-    .shade { background: linear-gradient(180deg, rgb(7 45 59 / 0.94) 0%, rgb(7 45 59 / 0.75) 45%, rgb(7 45 59 / 0) 72%); }
-    .poster { background-position: 70% bottom; background-size: 180% auto; opacity: 0.7; }
-    .hint { left: var(--margin); right: auto; }
-    .lead { max-width: 33em; }
+    .line { white-space: normal; }
   }
   @media (prefers-reduced-motion: reduce) {
     .enter { animation: fade 400ms ease both; }
     @keyframes fade { from { opacity: 0; } }
-    .hint { display: none; }
   }
 </style>
 
@@ -98,14 +156,17 @@ const c = t[lang].hero;
     try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
   }
 
-  // The 3D scene is an enhancement: load it after the page is usable.
+  // No glass here: show the plain hero now.
+  const plain = () => hero.classList.add('plain');
+  const glassy = !saveData && supportsWebGL2();
+  if (!glassy) plain();
+  else window.setTimeout(() => { if (!hero.classList.contains('ready')) plain(); }, 3000); // slow device: headline anyway
   function boot() {
-    if (saveData || !supportsWebGL2()) return;
+    if (!glassy) return;
     import('../scripts/hero-scene')
-      .then(({ startHero }) => startHero(canvas, { reduced, coarse, onReady: () => hero.classList.add('ready') }))
-      .catch(() => { /* keep the static poster */ });
+      .then(({ startHero }) => startHero(hero, canvas, { reduced, coarse }))
+      .catch((e) => { console.error(e); hero.classList.remove('on', 'glass', 'wide', 'printed', 'ready'); plain(); document.documentElement.classList.remove('hero-nav'); });
   }
-  const idle = (cb: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(cb, { timeout: 1500 }) : setTimeout(cb, 300));
-  if (document.readyState === 'complete') idle(boot);
-  else addEventListener('load', () => idle(boot), { once: true });
+  // Start straight away: the headline arrives with the glass, so the glass should not wait.
+  boot();
 </script>

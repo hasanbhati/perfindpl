@@ -171,6 +171,7 @@ const pl = {
     people: [
       { name: 'Hasan Bhati', role: 'Założyciel i główny programista', bio: 'Kieruje PerFind i sam programuje każdą stronę oraz aplikację — od pierwszego szkicu do wdrożenia. Każdy projekt osobiście zatwierdza, zanim trafi do sieci.', initials: 'HB', linkedin: 'https://www.linkedin.com/in/hasanbhati/', photo: '/team/hasan.webp', phoneDisplay: '+48 796 532 155', phoneHref: 'tel:+48796532155' },
       { name: 'Mikołaj Witko', role: 'Sprzedaż i opieka nad klientem', bio: 'Pomaga dobrać pakiet, przygotowuje wycenę i zostaje Twoim opiekunem przez całą współpracę.', initials: 'MW', linkedin: 'https://www.linkedin.com/in/miko%C5%82aj-witko-697227343/', photo: '/team/mikolaj.webp', phoneDisplay: '+48 697 450 297', phoneHref: 'tel:+48697450297' },
+      { name: 'Kornelia Frankowska', role: 'Przedstawicielka handlowa', bio: 'Często to od niej zaczyna się współpraca z PerFind. Sprawdza, czego brakuje Twojej firmie w sieci, i umawia pierwszą rozmowę z zespołem.', initials: 'KF', linkedin: 'https://www.linkedin.com/in/korneliafrankowska13/', photo: '/team/kornelia.svg', phoneDisplay: '+48 728 379 219', phoneHref: 'tel:+48728379219' },
     ],
   },
   faq: {
@@ -356,6 +357,7 @@ const en: typeof pl = {
     people: [
       { name: 'Hasan Bhati', role: 'Founder & Lead Developer', bio: 'Runs PerFind and builds every website and app himself — from the first sketch to launch. He signs off every project personally before it goes live.', initials: 'HB', linkedin: 'https://www.linkedin.com/in/hasanbhati/', photo: '/team/hasan.webp', phoneDisplay: '+48 796 532 155', phoneHref: 'tel:+48796532155' },
       { name: 'Mikołaj Witko', role: 'Sales & Account Manager', bio: 'Helps you choose a package, prepares your estimate and stays your contact for as long as we work together.', initials: 'MW', linkedin: 'https://www.linkedin.com/in/miko%C5%82aj-witko-697227343/', photo: '/team/mikolaj.webp', phoneDisplay: '+48 697 450 297', phoneHref: 'tel:+48697450297' },
+      { name: 'Kornelia Frankowska', role: 'Sales Representative', bio: 'Often the first person you hear from at PerFind. She looks at where your business is missing out online and sets up your first call with the team.', initials: 'KF', linkedin: 'https://www.linkedin.com/in/korneliafrankowska13/', photo: '/team/kornelia.svg', phoneDisplay: '+48 728 379 219', phoneHref: 'tel:+48728379219' },
     ],
   },
   faq: {

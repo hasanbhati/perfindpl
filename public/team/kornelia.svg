@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" width="480" height="480">
+  <!-- Portrait placeholder: silhouette of a woman wearing a hijab, in the PerFind palette. -->
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="70%">
+      <stop offset="0" stop-color="#145463"/>
+      <stop offset="1" stop-color="#072d3b"/>
+    </radialGradient>
+    <linearGradient id="fig" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9f6ea"/>
+      <stop offset="1" stop-color="#9ed9c6"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="480" fill="url(#bg)"/>
+  <!-- The scarf: a soft crown that flows straight into the shoulders, no neck. -->
+  <path fill="url(#fig)" d="M240 78
+    C306 78 344 128 344 192
+    C344 236 340 264 352 290
+    C366 318 410 344 432 384
+    C446 410 452 446 454 480
+    L26 480
+    C28 446 34 410 48 384
+    C70 344 114 318 128 290
+    C140 264 136 236 136 192
+    C136 128 174 78 240 78Z"/>
+  <!-- The face, framed by the scarf. -->
+  <path fill="#5fa99b" d="M240 130
+    C272 130 292 158 292 194
+    C292 236 270 268 240 268
+    C210 268 188 236 188 194
+    C188 158 208 130 240 130Z"/>
+  <!-- Wrapped under the chin, and the end thrown over the shoulder. -->
+  <g fill="none" stroke="#7cbcae" stroke-width="6" stroke-linecap="round">
+    <path d="M182 250C200 300 280 300 298 250"/>
+    <path d="M176 282C214 352 300 368 384 344"/>
+  </g>
+</svg>

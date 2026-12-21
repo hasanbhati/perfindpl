@@ -3,7 +3,7 @@
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 const BASE = process.env.BASE ?? 'http://localhost:4322';
-const pages = ['/', '/en/', '/polityka-prywatnosci/', '/en/privacy/', '/dziekujemy/', '/nope/'];
+const pages = ['/', '/en/', '/dziekujemy/', '/nope/'];
 const b = await chromium.launch();
 
 for (const path of pages) {

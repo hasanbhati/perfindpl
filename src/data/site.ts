@@ -21,8 +21,8 @@ export const phones = {
 export const phoneFor = (lang: 'pl' | 'en') => (lang === 'pl' ? phones.mikolaj : phones.hasan);
 
 export const routes = {
-  pl: { home: '/', privacy: '/polityka-prywatnosci/', thanks: '/dziekujemy/' },
-  en: { home: '/en/', privacy: '/en/privacy/', thanks: '/en/thank-you/' },
+  pl: { home: '/', thanks: '/dziekujemy/' },
+  en: { home: '/en/', thanks: '/en/thank-you/' },
 } as const;
 
 export type ServiceId = 'static' | 'animated' | 'motion3d' | 'store' | 'branding' | 'webapp' | 'webmobile';
@@ -211,8 +211,7 @@ const pl = {
       submit: 'Wyślij zapytanie',
       sending: 'Wysyłanie…',
       required: 'wymagane',
-      privacy: 'Wysyłając formularz, przekazujesz nam dane potrzebne do odpowiedzi. Szczegóły w',
-      privacyLink: 'polityce prywatności',
+      privacy: 'Wysyłając formularz, przekazujesz nam dane potrzebne do odpowiedzi.',
       success: 'Dziękujemy! Zapytanie dotarło. Odezwiemy się na podany adres e-mail.',
       errors: {
         name: 'Podaj imię (co najmniej 2 znaki).',
@@ -224,7 +223,6 @@ const pl = {
     },
   },
   footer: {
-    privacy: 'Polityka prywatności',
     rights: 'Wszystkie prawa zastrzeżone.',
     follow: 'Obserwuj nas',
   },
@@ -398,8 +396,7 @@ const en: typeof pl = {
       submit: 'Send enquiry',
       sending: 'Sending…',
       required: 'required',
-      privacy: 'By sending this form you share the details we need to reply. See our',
-      privacyLink: 'privacy policy',
+      privacy: 'By sending this form you share the details we need to reply.',
       success: 'Thank you! Your enquiry arrived. We’ll reply to the email address you gave.',
       errors: {
         name: 'Enter your name (at least 2 characters).',
@@ -411,7 +408,6 @@ const en: typeof pl = {
     },
   },
   footer: {
-    privacy: 'Privacy policy',
     rights: 'All rights reserved.',
     follow: 'Follow us',
   },

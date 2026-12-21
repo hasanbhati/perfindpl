@@ -24,10 +24,11 @@ const PROJECTS = {
   ossqual: 'https://ossqual.in/',
   portfolio: 'https://hasanbhati.com/',
   store: 'https://washing-service-dev.myshopify.com/',
+  mcko: 'https://mckowroclaw.pl/',
 };
-// Pages with many background timers (Shopify) grind to a halt on a frozen clock;
+// Pages with many background timers (Shopify, Hostinger's site builder) grind to a halt on a frozen clock;
 // for those the clock keeps running and only the scroll is stepped per frame.
-const REALTIME = new Set(['store']);
+const REALTIME = new Set(['store', 'mcko']);
 const only = process.argv[2];
 const OUT = 'public/work';
 const TMP = join(OUT, '.tmp');
@@ -49,7 +50,9 @@ for (const [slug, url] of Object.entries(PROJECTS)) {
   const page = await ctx.newPage();
   const realtime = REALTIME.has(slug);
   if (!realtime) await page.clock.install();
-  await page.goto(url, { waitUntil: 'networkidle', timeout: 60000 });
+  await page.goto(url, { waitUntil: 'load', timeout: 60000 });
+  // Some sites keep a connection open and never go idle: give them 15 s to settle, then record.
+  await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
 
   // Shopify development stores sit behind a storefront password page.
   const pw = page.locator('input[type=password]').first();

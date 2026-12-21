@@ -45,6 +45,8 @@ export type Project = {
 };
 export const projects: Project[] = [
   { slug: 'recruitment', url: 'https://perfind.in/', host: 'perfind.in', embeddable: true, status: 'live', hue: '#e07a3a' },
+  // Hostinger's site builder only lets its own editor frame the site: opens in a new tab.
+  { slug: 'mcko', url: 'https://mckowroclaw.pl/', host: 'mckowroclaw.pl', embeddable: false, status: 'live', hue: '#d9a441' },
   { slug: 'home-services', url: 'https://washing-service-production.up.railway.app/', host: 'demo · home services', embeddable: false, status: 'demo', hue: '#e8462a' },
   { slug: 'store', url: 'https://washing-service-dev.myshopify.com/', host: 'demo · online store', embeddable: false, status: 'wip', hue: '#9a4468' },
   { slug: 'wellness-studio', url: 'https://yaga-studio-production.up.railway.app/', host: 'demo · wellness studio', embeddable: true, status: 'demo', hue: '#4e9a62' },
@@ -133,6 +135,7 @@ const pl = {
     videoLabel: 'Nagranie przewijania strony',
     status: { live: 'Na żywo', demo: 'Demo · szablon', app: 'Aplikacja webowa działa', wip: 'W realizacji' } as Record<Project['status'], string>,
     items: {
+      mcko: { title: 'Centrum kulturalno-oświatowe we Wrocławiu', desc: 'Dwujęzyczna strona muzułmańskiego centrum: godziny modlitw, ogłoszenia, wydarzenia dla wspólnoty i strona darowizn.', tags: ['Strona dwujęzyczna', 'Organizacja społeczna'] },
       recruitment: { title: 'Agencja rekrutacji międzynarodowej', desc: 'Strona dla pracodawców i kandydatów z interaktywną sceną 3D, osobnymi ścieżkami dla obu stron i formularzem zapytań.', tags: ['Strona 3D', 'Dwie grupy odbiorców'] },
       'home-services': { title: 'Firma usług domowych', desc: 'Pięć działów pod jednym numerem: mycie, malowanie, ogród, montaż i wynajem sprzętu — z cennikiem i płatnością online.', tags: ['Szablon', 'Płatności'] },
       store: { title: 'Sklep z wyposażeniem domu', desc: 'Sklep na Shopify z kategoriami, wyszukiwarką, ulubionymi i koszykiem — od kuchni, przez ogród, po elektronikę. Projekt w trakcie realizacji.', tags: ['Sklep internetowy', 'Shopify'] },
@@ -319,6 +322,7 @@ const en: typeof pl = {
     videoLabel: 'Scroll-through recording of the website',
     status: { live: 'Live', demo: 'Demo · template', app: 'Web app live', wip: 'In progress' },
     items: {
+      mcko: { title: 'Cultural and educational centre in Wrocław', desc: 'A bilingual site for a Muslim community centre: prayer times, announcements, community events and a donations page.', tags: ['Bilingual website', 'Community organisation'] },
       recruitment: { title: 'International recruitment agency', desc: 'A site for employers and candidates with an interactive 3D scene, separate paths for each audience and an enquiry form.', tags: ['3D website', 'Two audiences'] },
       'home-services': { title: 'Home services company', desc: 'Five departments under one number — cleaning, painting, gardening, fitting and equipment hire — with pricing and online payment.', tags: ['Template', 'Payments'] },
       store: { title: 'Home goods online store', desc: 'A Shopify store with categories, search, favourites and a cart — from the kitchen to the garden and electronics. Work in progress.', tags: ['Online store', 'Shopify'] },

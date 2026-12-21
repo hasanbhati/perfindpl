@@ -12,6 +12,7 @@ Today (checked 15 Dec 2026):
 | hasanbhati.com | ✅ Yes | nothing |
 | washing-service-production.up.railway.app | ❌ No | `X-Frame-Options: DENY` and CSP `frame-ancestors 'none'` |
 | linkiac.eu | ❌ No | `X-Frame-Options: DENY` |
+| mckowroclaw.pl | ❌ No | CSP `frame-ancestors` allows only Hostinger's site builder (checked 21 Dec 2026). Changing it needs Hostinger support or a move off the builder. |
 
 Blocked sites still show their video on perfind.pl and an **Open website** button. The **Try it live** button appears only for sites marked `embeddable: true` in `src/data/site.ts`.
 

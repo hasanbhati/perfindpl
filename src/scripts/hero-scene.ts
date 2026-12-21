@@ -193,10 +193,17 @@ export async function startHero(hero: HTMLElement, canvas: HTMLCanvasElement, { 
   // ---------- layout ----------
   const L = { W: 1, H: 1, wide: true, portrait: false, bw: 1, bh: 1, ox: 0, oy: 0, navH: 0, panelTop: 0, ph: 1, S: 1, depth: 13, bevel: 2.6, top: 15.6 };
 
+  // How much of the stage the mobile toolbars can cover (see --fold in Hero.astro).
+  const foldProbe = document.createElement('div');
+  foldProbe.setAttribute('aria-hidden', 'true');
+  Object.assign(foldProbe.style, { position: 'absolute', visibility: 'hidden', width: '0', height: 'var(--fold)' });
+  hero.append(foldProbe);
+
   function layout() {
     const r = stage.getBoundingClientRect();
     L.W = Math.max(1, Math.round(r.width));
     L.H = Math.max(1, Math.round(r.height));
+    const fold = Math.min(foldProbe.offsetHeight, L.H * 0.25);
     L.wide = L.W > 960;
     L.portrait = L.H > L.W;
     const headerH = parseFloat(getComputedStyle(root).getPropertyValue('--header-h')) || 72;
@@ -223,7 +230,7 @@ export async function startHero(hero: HTMLElement, canvas: HTMLCanvasElement, { 
     panelEl.style.width = `${L.bw}px`; panelEl.style.height = `${L.ph}px`;
     // Keep the content centred in what is visible, not in the overscan.
     panelEl.style.paddingTop = `${L.wide ? 0 : L.oy + headerH}px`;
-    panelEl.style.paddingBottom = `${L.oy}px`;
+    panelEl.style.paddingBottom = `${L.oy + fold}px`;
     const fs = L.wide ? Math.min(L.W * 0.062, L.ph * 0.17, 104) : Math.min(L.W * 0.115, 46);
     panelEl.style.setProperty('--fs', `${fs.toFixed(1)}px`);
 
@@ -702,9 +709,11 @@ export async function startHero(hero: HTMLElement, canvas: HTMLCanvasElement, { 
   renderer.compile(scene, camera); // compile the glass shaders now, not on the first visible frame
   headerHandoff();
 
-  let printTimer = 0, observed = false;
+  let printTimer = 0;
   new ResizeObserver(() => {
-    if (!observed) { observed = true; return; } // fires once on observe: already laid out and printed
+    // Fires once on observe: skip it only if the stage is still the size it was laid out at.
+    const r = stage.getBoundingClientRect();
+    if (Math.round(r.width) === L.W && Math.round(r.height) === L.H) return;
     layout();
     headerHandoff();
     clearTimeout(printTimer);

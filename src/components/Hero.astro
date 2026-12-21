@@ -54,11 +54,18 @@ const links = [
 
 <style>
   /* Black: the glass is the only layer, and the cracks between shards read as black. */
-  .hero { --canvas: #030607; position: relative; height: max(560px, 100svh); color: var(--text); }
+  /* The glass fills the LARGEST viewport (mobile toolbars collapsed), so no black shows below it
+     when Safari hides its bars. --fold is the strip the toolbars cover when they are showing:
+     content stays centred above it, in the part that is always visible. */
+  .hero {
+    --canvas: #030607; --vh: 100vh; --fold: 0px;
+    position: relative; height: max(560px, var(--vh)); color: var(--text);
+  }
+  @supports (height: 100lvh) { .hero { --vh: 100lvh; --fold: calc(100lvh - 100svh); } }
   /* With the glass running, the hero gets scroll room: the stage stays pinned while it glues back. */
-  .hero.on { height: max(1000px, 190svh); }
+  .hero.on { height: max(1000px, 90svh + var(--vh)); }
   .stage {
-    position: sticky; top: 0; height: max(560px, 100svh); overflow: hidden; background: #030607;
+    position: sticky; top: 0; height: max(560px, var(--vh)); overflow: hidden; background: #030607;
     container-type: size; /* cqw/cqh = the stage, the same box the glass lays itself out in */
   }
   .scene {
@@ -81,7 +88,7 @@ const links = [
      headline is already where the glass will print it and does not move at the hand-off. */
   .panel {
     --fs: min(11.5cqw, 46px);
-    position: absolute; left: -5cqw; width: 110cqw; top: var(--header-h); bottom: 0;
+    position: absolute; left: -5cqw; width: 110cqw; top: var(--header-h); bottom: var(--fold);
     padding: 0 6cqw;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: calc(var(--fs) * 0.55); text-align: center;
@@ -143,7 +150,7 @@ const links = [
   /* ---------- scroll hint ----------
      Appears once the hero has settled, leaves for good after the first scroll. */
   .hint {
-    position: absolute; left: 50%; bottom: max(16px, env(safe-area-inset-bottom));
+    position: absolute; left: 50%; bottom: calc(var(--fold) + max(16px, env(safe-area-inset-bottom)));
     display: flex; justify-content: center; width: 44px; height: 72px; margin-left: -22px; padding-top: 8px;
     opacity: 0; pointer-events: none; transition: opacity 700ms var(--ease-out);
   }

@@ -525,7 +525,8 @@ export async function startHero(hero: HTMLElement, canvas: HTMLCanvasElement, { 
     const slabBottom = stageTop + (L.H - L.bh) / 2 + L.navH;
     root.classList.toggle('hero-nav', slabBottom > 24);
   }
-  addEventListener('scroll', () => { headerHandoff(); kick(); }, { passive: true });
+  let scrolledOnce = window.scrollY > 40;
+  addEventListener('scroll', () => { if (window.scrollY > 40) scrolledOnce = true; headerHandoff(); kick(); }, { passive: true });
 
   // Soft and well damped, so the hand-off from one shard to the next glides.
   function spring(x: number, v: number, target: number, dt: number): [number, number] {
@@ -545,6 +546,11 @@ export async function startHero(hero: HTMLElement, canvas: HTMLCanvasElement, { 
   // ---------- loop ----------
   let raf = 0, last = performance.now(), visible = true, running = true, ready = false, drawn = 0, introAt = -1;
   const INTRO_DUR = 0.85;
+  // Nudge: if nobody has scrolled a few seconds after the glass assembles, the shards pull
+  // towards each other once, as if they want to join, then settle back. It hints that
+  // scrolling puts the glass together. Once per page load, never with reduced motion.
+  let nudgeAt = -1;
+  const NUDGE_AFTER = 7, NUDGE_DUR = 1.6, NUDGE_PULL = 0.24;
   const easeOut = (x: number) => 1 - (1 - x) ** 3;
   const t0 = performance.now();
 
@@ -585,6 +591,11 @@ export async function startHero(hero: HTMLElement, canvas: HTMLCanvasElement, { 
     // The glued seams appear as the last shards settle.
     crackMat.opacity = smooth(clamp01((glue - 0.72) / 0.26));
 
+    if (nudgeAt < 0 && ready && !reduced && !scrolledOnce && t - introAt > NUDGE_AFTER) nudgeAt = t;
+    const nu = nudgeAt < 0 ? 1 : (t - nudgeAt) / NUDGE_DUR;
+    const pull = nu < 1 ? NUDGE_PULL * Math.sin(Math.PI * nu) ** 2 : 0; // in and back out, smoothly
+    const gluing = Math.min(1, glue + pull * (1 - glue));
+
     // Hover: the piece under the pointer.
     let hovered: Piece | null = null;
     if (ptr.in && !reduced) {
@@ -597,7 +608,7 @@ export async function startHero(hero: HTMLElement, canvas: HTMLCanvasElement, { 
     for (const p of pieces) {
       // Gluing: every shard starts moving with the first scroll, straight back into
       // place (ease-out), with a slight stagger so they settle one after another.
-      const gi = clamp01((glue - p.order * stagger) / (1 - stagger * COUNT));
+      const gi = clamp01((gluing - p.order * stagger) / (1 - stagger * COUNT));
       const keep = (1 - gi) ** 2.2;
       const free = 1 - smooth(gi); // how loose the shard still is: hover fades out as it settles
       const isH = p === hovered;

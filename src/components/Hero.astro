@@ -45,6 +45,10 @@ const links = [
       <a class="button cta enter" data-i="3" href="#contact">{c.cta}<Icon name="arrow" /></a>
     </div>
 
+    <!-- First-visit scroll hint: a glued seam with light running down it. Decorative (the page
+         reads in order without it), so hidden from assistive tech and out of the tab order. -->
+    <a class="hint" href="#value" aria-hidden="true" tabindex="-1" data-hint><span class="seam"></span></a>
+
   </div>
 </section>
 
@@ -136,10 +140,40 @@ const links = [
   [data-i='1'] { --i: 1; } [data-i='2'] { --i: 2; } [data-i='3'] { --i: 3; }
   @keyframes rise { from { opacity: 0; transform: translateY(28px); } }
 
+  /* ---------- scroll hint ----------
+     Appears once the hero has settled, leaves for good after the first scroll. */
+  .hint {
+    position: absolute; left: 50%; bottom: max(16px, env(safe-area-inset-bottom));
+    display: flex; justify-content: center; width: 44px; height: 72px; margin-left: -22px; padding-top: 8px;
+    opacity: 0; pointer-events: none; transition: opacity 700ms var(--ease-out);
+  }
+  .hero.hinting:not(.hinted) .hint { opacity: 1; pointer-events: auto; }
+  .hero.hinted .hint { transition-duration: 300ms; }
+  /* A soft dark edge keeps the thin line readable over the brightest glass. */
+  .seam { position: relative; width: 8px; height: 56px; filter: drop-shadow(0 0 3px rgb(3 6 7 / 0.75)); }
+  .seam::before {
+    content: ''; position: absolute; left: 3px; top: 0; bottom: 0; width: 2px; border-radius: 1px;
+    background: linear-gradient(to bottom, rgb(102 242 183 / 0), rgb(102 242 183 / 0.8));
+  }
+  /* The spark: light running down the seam, like glue curing along a crack. */
+  .seam::after {
+    content: ''; position: absolute; left: 2px; top: 0; width: 4px; height: 16px; border-radius: 2px;
+    background: linear-gradient(to bottom, rgb(102 242 183 / 0), var(--foam));
+    filter: drop-shadow(0 0 4px rgb(102 242 183 / 0.8));
+    opacity: 0; animation: spark 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite paused;
+  }
+  .hero.hinting:not(.hinted) .seam::after { animation-play-state: running; }
+  @keyframes spark {
+    0% { transform: translateY(-4px); opacity: 0; }
+    15% { opacity: 1; }
+    62%, 100% { transform: translateY(44px); opacity: 0; }
+  }
+
   @media (max-width: 900px) {
     .line { white-space: normal; }
   }
   @media (prefers-reduced-motion: reduce) {
+    .seam::after { display: none; } /* the seam stays, still */
     .enter { animation: fade 400ms ease both; }
     @keyframes fade { from { opacity: 0; } }
   }
@@ -169,4 +203,23 @@ const links = [
   }
   // Start straight away: the headline arrives with the glass, so the glass should not wait.
   boot();
+
+  // Scroll hint: shown once the hero has settled (glass assembled, or the plain headline
+  // shown), gone for good after the first scroll. Nothing is stored between visits.
+  const scrolled = () => window.scrollY > 40;
+  const done = () => { hero.classList.add('hinted'); removeEventListener('scroll', onScroll); };
+  const onScroll = () => { if (scrolled()) done(); };
+  if (scrolled()) done();
+  else {
+    addEventListener('scroll', onScroll, { passive: true });
+    let timer = 0;
+    const arm = () => {
+      if (timer) return;
+      const glass = hero.classList.contains('ready');
+      if (!glass && !hero.classList.contains('plain')) return;
+      timer = window.setTimeout(() => hero.classList.add('hinting'), glass ? 2000 : 1200);
+    };
+    new MutationObserver(arm).observe(hero, { attributes: true, attributeFilter: ['class'] });
+    arm();
+  }
 </script>

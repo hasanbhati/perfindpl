@@ -9,8 +9,30 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const clean = (v: FormDataEntryValue | null, max: number) =>
   typeof v === 'string' ? v.replace(/\r\n?/g, '\n').trim().slice(0, max) : '';
 
-export const POST: APIRoute = async ({ request, redirect }) => {
+// In-memory rate limit (one Node process): 5 posts per visitor per 10 minutes, and 40 per hour
+// for the whole site so rotating addresses cannot drain the email quota. Resets on restart.
+const PER_VISITOR = 5, VISITOR_WINDOW = 10 * 60_000, SITE_LIMIT = 40, SITE_WINDOW = 60 * 60_000;
+const hits = new Map<string, number[]>();
+let siteHits: number[] = [];
+function limited(visitor: string): boolean {
+  const now = Date.now();
+  siteHits = siteHits.filter((t) => now - t < SITE_WINDOW);
+  const mine = (hits.get(visitor) ?? []).filter((t) => now - t < VISITOR_WINDOW);
+  if (hits.size > 5000) hits.clear();
+  if (mine.length >= PER_VISITOR || siteHits.length >= SITE_LIMIT) return true;
+  mine.push(now);
+  siteHits.push(now);
+  hits.set(visitor, mine);
+  return false;
+}
+
+export const POST: APIRoute = async ({ request, redirect, clientAddress }) => {
   const wantsJson = (request.headers.get('accept') ?? '').includes('application/json');
+  // Hostinger's proxy puts the visitor's address first in X-Forwarded-For.
+  const visitor = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || clientAddress;
+  if (limited(visitor)) {
+    return wantsJson ? Response.json({ ok: false }, { status: 429 }) : redirect('/?form=error#contact', 303);
+  }
   let form: FormData;
   try {
     form = await request.formData();
@@ -62,7 +84,7 @@ export const POST: APIRoute = async ({ request, redirect }) => {
   ].join('\n');
 
   if (!RESEND_API_KEY) {
-    console.error('RESEND_API_KEY is not set; enquiry not sent');
+    console.error('RESEND_API_KEY is not set; enquiry not sent', `ref ${id}`);
     return fail(503);
   }
 
@@ -85,11 +107,12 @@ export const POST: APIRoute = async ({ request, redirect }) => {
     });
     if (res.status === 429) return fail(429);
     if (!res.ok) {
-      console.error('resend error', res.status, (await res.text()).slice(0, 300));
+      // Log the reference only, never the visitor's details.
+      console.error('resend error', res.status, `ref ${id}`, (await res.text()).slice(0, 300));
       return fail(502);
     }
   } catch (err) {
-    console.error('resend unreachable', (err as Error).message);
+    console.error('resend unreachable', `ref ${id}`, (err as Error).message);
     return fail(502);
   }
   return done();

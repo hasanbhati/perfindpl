@@ -32,7 +32,7 @@ Without a key, the site builds and valid enquiries return HTTP 503 with a fallba
 
 ## Verification
 
-- Run `npm run check`, `npm run build` and `npm start` locally. Visit `http://localhost:4321/` and `/en/`.
+- Run `npm run verify` locally (type-check, build and smoke test, the same as CI). Check that the CI run for the commit passed on GitHub before deploying.
 - After pushing to `main`, check the matching commit in hPanel. Use **Redeploy** if automatic deployment is off.
 - Check both home pages, `/sitemap-index.xml`, and a missing URL. A GET request to `/api/contact/` should return 405 with `Allow: POST`. A 404 or HTML homepage here means the backend is missing.
 - Review [the launch checklist](LAUNCH-CHECKLIST.md), including the outstanding [company details](PLACEHOLDERS.md).
@@ -42,6 +42,7 @@ Without a key, the site builds and valid enquiries return HTTP 503 with a fallba
 
 | Task | Command |
 | --- | --- |
+| Smoke test the production build | `npm test` (after `npm run build`) |
 | Run a preview for the audit scripts | `npm run preview -- --port 4322` |
 | Accessibility and page weight | `node scripts/audit.mjs` |
 | Check live previews | `node scripts/check-live-previews.mjs` |

@@ -11,7 +11,9 @@
     "start": "node dist/server.mjs",
     "preview": "astro preview",
     "check": "astro check",
-    "record": "node scripts/record-demos.mjs"
+    "record": "node scripts/record-demos.mjs",
+    "test": "node --test scripts/smoke.mjs",
+    "verify": "astro check && astro build && node --test scripts/smoke.mjs"
   },
   "dependencies": {
     "@astrojs/node": "^11.2.1",
